@@ -179,7 +179,6 @@ function setup() {
       h("p", { class: "muted lead" }, role === "HR"
         ? "HR can view reviews and receive submitted records. Only the employee and manager write reviews."
         : "One question at a time. Your answers stay here while this page is open.")),
-    reviewExtensions.receipt(),
     notice ? h("p", { class: "callout success", role: "status" }, notice) : null,
     h("div", { class: "setup-fields" },
       h("div", { class: "stack-sm" },
@@ -241,7 +240,8 @@ function setup() {
       : "When both sides are complete, compare them side by side and prepare for the follow-up meeting. Nothing is sent to HR from one side alone."),
     ...discardControl(employee, role));
   screen.append(main, aside);
-  return screen;
+  const receipt = reviewExtensions.receipt();
+  return receipt ? h("div", { class: "review-screen stack" }, receipt, screen) : screen;
 }
 
 function discardControl(employee, role) {

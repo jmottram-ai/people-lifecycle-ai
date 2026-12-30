@@ -161,7 +161,7 @@ export function render() {
   content.replaceChildren(screen ? screen() : h("section", { class: "card" },
     h("div", { class: "card-head" }, h("h2", {}, label)),
     h("p", { class: "muted" }, label + " is coming soon.")));
-  bottom.replaceChildren(...(records.render && role !== "Employee" ? [records.render()].filter(Boolean) : []));
+  bottom.replaceChildren(...(records.render ? [records.render()].filter(Boolean) : []));
 }
 
 render();
