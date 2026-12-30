@@ -122,6 +122,7 @@ export function setTool(tool) {
 }
 
 export function render() {
+  screens.beforeRender?.();
   const role = session.getRole();
   const available = TOOLS;
   controls.replaceChildren(

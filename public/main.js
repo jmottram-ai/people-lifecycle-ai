@@ -3,4 +3,6 @@ import "./reviews.js";
 import "./records.js";
 import "./comparison.js";
 
+import "./schedule-view.js";
+
 render();

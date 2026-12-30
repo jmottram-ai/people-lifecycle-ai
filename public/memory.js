@@ -19,12 +19,20 @@ export function createMemorySession() {
   let role = "Manager";
   let sequence = 0;
 
+  const listeners = [];
+  const emit = (event) => { for (const listener of listeners) listener(event); };
   const save = (key, value) => drafts.set(key, structuredClone(value));
   const read = (key) => drafts.has(key) ? structuredClone(drafts.get(key)) : undefined;
 
-  function saveReview(employeeId, cycle, side, value) { save(reviewKey(employeeId, cycle, side), value); }
+  function saveReview(employeeId, cycle, side, value) {
+    save(reviewKey(employeeId, cycle, side), value);
+    if (side !== "meeting") emit({ type: "saved", employeeId, cycle, side, complete: Boolean(value?.complete) });
+  }
   function readReview(employeeId, cycle, side) { return read(reviewKey(employeeId, cycle, side)); }
-  function discardReview(employeeId, cycle, side) { drafts.delete(reviewKey(employeeId, cycle, side)); }
+  function discardReview(employeeId, cycle, side) {
+    drafts.delete(reviewKey(employeeId, cycle, side));
+    if (side !== "meeting") emit({ type: "saved", employeeId, cycle, side, complete: false });
+  }
 
   function coachingDraft(employeeId, ...args) {
     const key = coachingKey(employeeId);
@@ -69,8 +77,10 @@ export function createMemorySession() {
       throw new Error("Complete both the self-review and the manager review before submitting.");
     }
     const meetingNotes = readReview(employeeId, cycle, "meeting") || "";
-    return record("review", { ...structuredClone(details), self, manager, meetingNotes },
+    const result = record("review", { ...structuredClone(details), self, manager, meetingNotes },
       ["self", "manager", "meeting"].map((side) => reviewKey(employeeId, cycle, side)), options);
+    emit({ type: "submitted", employeeId, cycle });
+    return result;
   }
 
   function submitCoaching(employeeId, options = {}) {
@@ -92,10 +102,12 @@ export function createMemorySession() {
     inbox.length = 0;
     sequence = 0;
     role = "Manager";
+    emit({ type: "cleared" });
   }
 
   return {
     saveReview, readReview, discardReview, submitReview,
+    onReviewChange(listener) { listeners.push(listener); },
     saveCoaching: (employeeId, value) => { coachingDraft(employeeId, value); },
     readCoaching: (employeeId) => coachingDraft(employeeId),
     submitCoaching, readInbox, getRole, setRole, clearAll,

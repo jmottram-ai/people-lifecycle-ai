@@ -174,7 +174,22 @@ export const CORE_VALUES = [
   }
 ];
 
-export const employeeById = (id) => EMPLOYEES.find((e) => e.id === id);
+export const ROSTER = (() => {
+  const list = EMPLOYEES.map((e) => ({ ...e }));
+  for (const d of DEPARTMENTS) {
+    const count = list.filter((e) => e.department === d.id).length;
+    for (let i = count + 1; i <= d.headcount; i++) {
+      list.push({
+        id: "synthetic-" + d.id + "-" + i,
+        name: d.name + " team member " + String(i).padStart(2, "0"),
+        firstName: d.name + " team member " + String(i).padStart(2, "0"),
+        department: d.id,
+        additional: true,
+      });
+    }
+  }
+  return list;
+})();export const employeeById = (id) => ROSTER.find((e) => e.id === id);
 export const departmentById = (id) => DEPARTMENTS.find((d) => d.id === id);
 
 export function formatDate(iso) {
