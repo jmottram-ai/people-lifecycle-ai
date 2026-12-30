@@ -35,8 +35,14 @@ export function reviewDashboard(scheduler) {
     const overdue = open.filter((r) => r.status === "overdue");
     const completed = list.filter(completedThisYear);
     const completedEmployees = new Set(completed.map((r) => r.employeeId)).size;
-    const onTime = completed.filter((r) => r.completedAt <= r.dueAt).length;
-    const late = completed.length - onTime;
+    const manualOnTime = (r) => {
+      const scheduled = r.scheduledReviewId && reviews.find((x) => x.id === r.scheduledReviewId &&
+        x.kind !== "manual" && x.employeeId === r.employeeId);
+      return Boolean(scheduled && r.completedAt <= scheduled.dueAt);
+    };
+    const rated = completed.filter((r) => r.kind !== "manual" || manualOnTime(r));
+    const onTime = rated.filter((r) => r.completedAt <= r.dueAt).length;
+    const late = rated.length - onTime;
     const upcoming = list.filter((r) => !r.opened && r.opensAt > now && r.opensAt <= now + C.upcomingDays * DAY);
     const dueThisWeek = open.filter((r) => r.dueAt >= now && r.dueAt <= now + 7 * DAY);
     return {
@@ -48,7 +54,7 @@ export function reviewDashboard(scheduler) {
       completionRate: percent(completedEmployees, members.length),
       onTime,
       late,
-      onTimeRate: completed.length + overdue.length ? percent(onTime, completed.length + overdue.length) : null,
+      onTimeRate: rated.length + overdue.length ? percent(onTime, rated.length + overdue.length) : null,
       upcoming: upcoming.length,
       dueThisWeek: dueThisWeek.length,
     };

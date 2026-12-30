@@ -230,7 +230,7 @@ function roundPicker(report) {
 
 function privacyNote() {
   return h("p", { class: "hint survey-privacy-note" },
-    "Some results are hidden to protect a small “Prefer not to say” group.");
+    "Some results are hidden to protect small groups.");
 }
 
 function departmentScorecard(role) {

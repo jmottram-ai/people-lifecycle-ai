@@ -23,7 +23,7 @@ test("on January 3 only the on-time rate determines target status", () => {
   g = d.groups.find((x) => x.name === "Operations");
   assert.equal(g.completedEmployees, 1);
   assert.equal(g.employees, 5);
-  assert.equal(g.onTimeRate, 100);
+  assert.equal(g.onTimeRate, null);
   assert.equal(g.belowTarget, false);
 
   const initial = reviewDashboard(createScheduler({ today: "2027-01-03" }));

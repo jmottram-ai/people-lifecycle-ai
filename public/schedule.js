@@ -349,9 +349,15 @@ export function createScheduler(options = {}) {
     recordManual(employeeId, cycle) {
       const p = people.get(employeeId);
       if (!p || !CADENCE_MONTHS[cycle]) throw new Error("Unknown employee or review cycle.");
+      const linked = new Set(reviews.filter((x) => x.kind === "manual" && x.scheduledReviewId).map((x) => x.scheduledReviewId));
+      const candidates = reviews.filter((x) => x.employeeId === employeeId && x.kind !== "manual" &&
+        x.cadence === cycle && x.opened && x.completedAt === null && !linked.has(x.id))
+        .sort((a, b) => a.dueAt - b.dueAt);
+      const scheduled = candidates.find((x) => now <= x.dueAt) || candidates[candidates.length - 1];
       const r = insert(p, {
         kind: "manual", cadence: cycle, title: CYCLES[cycle].name + " review (manual)",
-        opensAt: now, dueAt: now,
+        opensAt: now, dueAt: scheduled ? scheduled.dueAt : now,
+        scheduledReviewId: scheduled ? scheduled.id : null,
       });
       r.opened = true;
       r.completedAt = now;

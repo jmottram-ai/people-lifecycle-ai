@@ -867,3 +867,10 @@ button.badge{cursor:pointer;font-family:inherit;min-height:44px}
     box-sizing:border-box;min-height:44px;
   }
 }
+
+/* Record actions remain easy to tap on phones and tablets. */
+@media (max-width:1180px){
+ #records button, #hr-inbox button, #record-view button{
+   box-sizing:border-box;min-height:44px;min-width:44px;
+ }
+}
