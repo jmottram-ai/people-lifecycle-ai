@@ -8,5 +8,6 @@ import "./template-view.js";
 
 import "./coaching.js";
 import "./survey-view.js";
+import "./participation.js";
 
 render();

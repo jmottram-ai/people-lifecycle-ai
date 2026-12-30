@@ -754,6 +754,24 @@ table.people-table{width:100%;table-layout:fixed;border-collapse:collapse;font-s
 }
 .survey-chart{max-width:1000px;margin:0 auto;max-height:340px}
 
+/* People: survey participation */
+.participation-summary{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.participation-summary p{margin:4px 0 8px}
+.participation-rate{font-size:48px;font-weight:700;line-height:1.1;color:var(--text)}
+.participation-target-field{width:180px;max-width:100%}
+.participation-bar{position:relative;height:14px;background:var(--line);border-radius:8px;margin:5px 0}
+.participation-fill{height:100%;background:var(--accent);border-radius:8px}
+.participation-fill.below{background:var(--accent)}
+.participation-target{position:absolute;top:-5px;bottom:-5px;width:3px;transform:translateX(-1px);background:var(--amber-text);border-radius:2px}
+.participation-list{display:flex;flex-direction:column;gap:10px}
+.participation-row{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,2fr) auto;gap:16px;align-items:center;padding:14px;background:var(--card2);border:1px solid var(--line);border-radius:var(--radius-md)}
+.participation-name{display:flex;flex-direction:column;min-width:0}
+.reminder-preview{border-color:var(--blue-line)}
+@media(max-width:760px){
+ .participation-row{grid-template-columns:minmax(0,1fr);gap:10px}
+ .participation-row>button{width:100%}
+}
+
 /* Reserve space before the interactive page replaces the initial markup. */
 #kpi-strip{min-height:73px}
 #kpi-strip .kpi{box-sizing:border-box;min-height:73px;min-width:0;overflow-wrap:anywhere}
