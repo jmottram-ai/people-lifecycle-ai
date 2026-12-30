@@ -2,7 +2,7 @@ import { CYCLES } from "./data.js";
 import { session } from "./app.js";
 import { h, area } from "./dom.js";
 import { ratingText } from "./questions.js";
-import { compareReviews, discussionPrompts, feedbackList, goalIsEmpty, reviewTemplate } from "./review-model.js";
+import { compareReviews, discussionPrompts, feedbackList, goalIsEmpty, reviewTemplate, finishStep } from "./review-model.js";
 import { reviewExtensions, btn, contextMeta, go, goalView } from "./reviews.js";
 import { reviewDetails, reviewDocument } from "./review-document.js";
 import { buildPdf } from "./pdf.js";
@@ -19,7 +19,7 @@ function answer(a) {
 
 function editSide(employee, cycle, side) {
   const d = session.readReview(employee.id, cycle, side);
-  d.step = 15;
+  d.step = finishStep(d, employee);
   session.saveReview(employee.id, cycle, side, d);
   go({ employeeId: employee.id, cycle, side });
 }

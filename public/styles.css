@@ -708,6 +708,11 @@ table.people-table{width:100%;table-layout:fixed;border-collapse:collapse;font-s
  .tool-tabs{gap:0}
 }
 
+.field-error{color:var(--error-text);font-size:13px;margin:0}
+#coaching-form .seg{align-self:flex-start}
+#coaching-type button{min-height:44px}
+.coaching-tone-list{margin:0;padding-left:20px}
+
 /* Reserve space before the interactive page replaces the initial markup. */
 #kpi-strip{min-height:73px}
 #kpi-strip .kpi{box-sizing:border-box;min-height:73px;min-width:0;overflow-wrap:anywhere}
