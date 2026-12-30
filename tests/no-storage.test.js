@@ -23,6 +23,9 @@ test("no application file, configuration or rendered page uses persistent storag
   const files = (await allFiles()).filter((f) => !f.startsWith("tests/") && f !== "package-lock.json");
   assert.ok(files.includes("wrangler.jsonc"));
   assert.ok(files.includes("public/memory.js"));
+  for (const f of ["templates", "template-view", "review-session", "survey-defaults", "survey-model"]) {
+    assert.ok(files.includes("public/" + f + ".js"));
+  }
   const found = [];
   for (const f of files) {
     const text = f === "public/og-preview.png" ? f : readFileSync(new URL("../" + f, import.meta.url), "utf8");
@@ -53,7 +56,7 @@ test("the Worker has only an asset binding and refuses record submissions unread
   assert.equal(config.env.preview.routes, undefined);
   assert.equal(config.assets.binding, "ASSETS");
 
-  for (const path of ["/", "/api/reviews", "/api/coaching", "/api/assist", "/index.html"]) {
+  for (const path of ["/", "/api/reviews", "/api/coaching", "/api/templates", "/api/survey", "/api/assist", "/index.html"]) {
     for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
       const request = new Request("https://people.jmottram-ai.com" + path, { method, body: "synthetic" });
       const res = await handleRequest(request, env, () => { throw new Error("unexpected outbound request"); });

@@ -1,3 +1,4 @@
+import { templates } from "./templates.js";
 import { DEPARTMENTS, ROSTER, DEMO_TODAY_ISO, CYCLES, departmentById, formatDate } from "./data.js";
 import { SCHEDULE_CONFIG as C } from "./schedule-config.js";
 
@@ -143,11 +144,20 @@ export function createScheduler(options = {}) {
     });
   }
 
+  function pinTemplate(r) {
+    if (r.template) return;
+    const id = r.kind === "intro" ? "intro" : r.cadence;
+    r.template = { id, version: templates.get(id).version };
+  }
+
   function processReview(r) {
     if (r.completedAt !== null) return;
     for (const event of timeline(r)) {
       if (event.time > now) continue;
-      if (event.type === "opened") r.opened = true;
+      if (event.type === "opened" && !r.opened) {
+          r.opened = true;
+          pinTemplate(r);
+        }
       const recipients = event.type === "overdue" ? ["hr"] : ["self", "manager"];
       for (const recipient of recipients) deliver(r, event.type, recipient, event.time);
     }
@@ -198,6 +208,7 @@ export function createScheduler(options = {}) {
         if (r.opensAt > now) continue;
         r.opened = true;
         r.historical = true;
+        r.template = { id: r.kind === "intro" ? "intro" : r.cadence, version: 1 };
 
         let completed = null;
         const currentYear = new Date(now).getUTCFullYear();

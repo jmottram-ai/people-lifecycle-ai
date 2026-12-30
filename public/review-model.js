@@ -1,3 +1,4 @@
+import { templates, resolveTemplate, templateQuestions, defaultTemplate } from "./templates.js";
 import { CYCLES, CORE_VALUES } from "./data.js";
 import { questionsFor, ratingText, RATINGS, NOT_OBSERVED, FEEDBACK } from "./questions.js";
 
@@ -20,24 +21,25 @@ export function isAnswered(value) {
 }
 
 export function goalIsEmpty(goal) {
-  return !goal || [goal.specific, goal.measurable, goal.achievable, goal.relevant, goal.date, goal.timing]
+  return !goal || [goal.specific, goal.measurable, goal.achievable, goal.relevant, goal.date, goal.timing,
+    ...Object.keys(goal).filter((k) => k.startsWith("custom-")).map((k) => goal[k])]
     .every((v) => !String(v || "").trim());
 }
 
 export function isComplete(review, employee) {
   if (!review) return false;
-  return questionsFor(employee.department).every((q) => isAnswered(review.answers?.[q.id]?.rating));
+  return reviewQuestions(review, employee).every((q) => isAnswered(review.answers?.[q.id]?.rating));
 }
 
 export function canAdvance(review, employee, step) {
-  if (step < 0 || step >= TOTAL_STEPS - 1) return false;
-  const questions = questionsFor(employee.department);
+  const questions = reviewQuestions(review, employee);
+  if (step < 0 || step >= questions.length + 2) return false;
   if (step < questions.length) return isAnswered(review.answers?.[questions[step].id]?.rating);
   return true;
 }
 
 export function reviewStatus(review, employee) {
-  const questions = questionsFor(employee.department);
+  const questions = reviewQuestions(review, employee);
   const answered = questions.filter((q) => isAnswered(review?.answers?.[q.id]?.rating)).length;
   return {
     answered,
@@ -76,7 +78,7 @@ export function validDate(value) {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-export function checkGoal(goal) {
+export function checkStandardGoal(goal) {
   const suggestions = {
     specific: "Describe the specific action or deliverable in one sentence.",
     measurable: "Add a number or measure so progress can be checked.",
@@ -108,12 +110,20 @@ export function checkGoal(goal) {
 const SAMPLE_SELF = [5, 4, 4, 5, 4, 4, 5, 5, 3, 4, 4, 5, NOT_OBSERVED];
 const SAMPLE_MANAGER = [4, 4, 2, 4, 4, 4, 3, 5, 3, 4, 5, 5, 4];
 
-export function sampleReview(employee, cycle, side) {
+export function sampleReview(employee, cycle, side, template = null) {
   const seed = employee.name.length + cycle.length;
   const review = newReview();
-  const questions = questionsFor(employee.department);
-  questions.forEach((q, i) => {
+  if (template) applyTemplate(review, template);
+  const questions = reviewQuestions(review, employee);
+  const defaults = questionsFor(employee.department);
+  questions.forEach((q, index) => {
+    const originalIndex = defaults.findIndex((d) => d.id === q.id);
+    const i = !template ? index : originalIndex >= 0 ? originalIndex : -1;
     const values = [...(side === "self" ? SAMPLE_SELF : SAMPLE_MANAGER)];
+    if (i < 0) {
+      review.answers[q.id] = { rating: 4, comment: "" };
+      return;
+    }
     // Keep the highlighted differences for every employee; vary one middle answer slightly.
     if (i === 4 && (seed % 2 === 0)) values[i] = 5;
     const rating = values[i];
@@ -160,7 +170,10 @@ export function sampleReview(employee, cycle, side) {
         "Agree on handoff details before passing work to another person.",
         "Monthly check-ins and time to write and test a shared handoff checklist.",
       ];
-  review.step = FINISH_STEP;
+  if (template) {
+    review.feedback = template.sections.feedback.map((_, i) => review.feedback[i] || "");
+  }
+  review.step = questions.length + 2;
   review.complete = true;
   review.sample = true;
   return review;
@@ -191,7 +204,14 @@ export function plainAverage(values) {
 }
 
 export function compareReviews(employee, self, manager) {
-  const rows = questionsFor(employee.department).map((q) => {
+  // Both sides normally share a version. Include both sets if legacy drafts differ.
+  const questions = [...reviewQuestions(self.template ? self : manager, employee)];
+  for (const q of reviewQuestions(manager, employee)) {
+    if (!questions.some((existing) => existing.id === q.id)) questions.push(q);
+  }
+  const order = { department: 0, behavior: 1, core: 2 };
+  questions.sort((a, b) => order[a.section] - order[b.section]);
+  const rows = questions.map((q) => {
     const a = self.answers[q.id] || {};
     const b = manager.answers[q.id] || {};
     const diff = difference(a.rating, b.rating);
@@ -229,7 +249,50 @@ export function coreDescription(question) {
 }
 
 export function feedbackList(review, side) {
-  return FEEDBACK[side].map((label, i) => ({ label, text: review.feedback?.[i] || "" }));
+  return reviewFeedback(review, side).map((label, i) => ({ label, text: review.feedback?.[i] || "" }));
+}
+
+export function checkGoal(goal, fields = GOAL_FIELDS) {
+  const standard = checkStandardGoal(goal);
+  return fields.map((f) => {
+    const found = standard.find((c) => c.key === f.key);
+    if (found) return { ...found, label: f.label };
+    const clear = wordCount(goal[f.key]) >= 3;
+    return {
+      key: f.key, label: f.label, clear,
+      status: clear ? "Clear" : "Needs detail",
+      suggestion: clear ? "" : "Add more detail to this part of the goal.",
+    };
+  });
 }
 
 export { ratingText };
+
+export function reviewQuestions(review, employee) {
+  const template = resolveTemplate(review);
+  return template ? templateQuestions(template, employee.department) : questionsFor(employee.department);
+}
+
+export function reviewGoalFields(review) {
+  const template = resolveTemplate(review);
+  return template ? template.sections.goals.map((f) => ({ key: f.id, label: f.label, prompt: f.prompt })) : GOAL_FIELDS;
+}
+
+export function reviewFeedback(review, side) {
+  const template = resolveTemplate(review);
+  return template ? template.sections.feedback.map((f) => f[side]) : FEEDBACK[side];
+}
+
+export function reviewTemplate(review) {
+  return resolveTemplate(review) || defaultTemplate("annual");
+}
+
+export function applyTemplate(review, template) {
+  review.template = { id: template.id, version: template.version };
+  review.feedback = template.sections.feedback.map((_, i) => review.feedback?.[i] || "");
+  return review;
+}
+
+export function finishStep(review, employee) {
+  return reviewQuestions(review, employee).length + 2;
+}

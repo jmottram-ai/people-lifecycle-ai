@@ -1,7 +1,7 @@
 import { COMPANY, CYCLES, departmentById, formatDate } from "./data.js";
 import { ratingText } from "./questions.js";
 import {
-  compareReviews, discussionPrompts, feedbackList, goalIsEmpty, GOAL_FIELDS, SIDE_NAMES,
+  compareReviews, discussionPrompts, feedbackList, goalIsEmpty, reviewGoalFields, reviewTemplate, SIDE_NAMES,
 } from "./review-model.js";
 
 const bold = (text) => ({ text, bold: true });
@@ -18,7 +18,7 @@ export function goalParts(goal) {
   goals.forEach((g, i) => {
     if (i > 0) out.push(normal(""));
     out.push(bold("Goal " + (i + 1)));
-    for (const f of GOAL_FIELDS) {
+    for (const f of reviewGoalFields(goal)) {
       const value = f.key === "time" ? goalTiming(g) : g[f.key];
       out.push(normal(f.label + ": " + (value || "Not provided")));
     }
@@ -53,6 +53,9 @@ export function reviewDocument({ employee, department, manager, period }, source
       ],
       rows: [{ cells: [employee, department, manager, period] }],
     },
+    { type: "text", text: "Template v" + reviewTemplate(self).version +
+      (reviewTemplate(managerReview).version !== reviewTemplate(self).version || reviewTemplate(managerReview).id !== reviewTemplate(self).id
+        ? " (self-review) · Template v" + reviewTemplate(managerReview).version + " (manager review)" : "") },
     { type: "heading", text: "Section averages" },
     {
       type: "table",

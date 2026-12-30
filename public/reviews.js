@@ -1,11 +1,13 @@
+import { createDraft, createSample, selectedTemplate } from "./review-session.js";
+import { estimateLabel, estimatedSeconds, templateQuestions } from "./templates.js";
 import { session, ui, currentEmployee, screens, refreshTiles, render } from "./app.js";
 import { h, segmented, area } from "./dom.js";
 import { CYCLES, DEPARTMENTS, EMPLOYEES, ROSTER, departmentById, formatDate } from "./data.js";
-import { questionsFor, questionText, ratingText, RATINGS, NOT_OBSERVED, FEEDBACK } from "./questions.js";
+import { questionText, ratingText, RATINGS, NOT_OBSERVED } from "./questions.js";
 import {
-  TOTAL_STEPS, GOAL_STEP, FEEDBACK_STEP, FINISH_STEP, SIDE_NAMES, GOAL_FIELDS,
-  emptyGoal, newReview, isAnswered, goalIsEmpty, isComplete, canAdvance,
-  reviewStatus, timeLeft, checkGoal, sampleReview, coreDescription, compareReviews,
+  SIDE_NAMES,
+  emptyGoal, isAnswered, goalIsEmpty, isComplete, canAdvance,
+  reviewStatus, reviewQuestions, reviewGoalFields, reviewFeedback, reviewTemplate, finishStep, checkGoal, coreDescription, compareReviews,
 } from "./review-model.js";
 
 // Other review screens (side-by-side) register here.
@@ -117,7 +119,7 @@ function setup() {
     notice = null;
     if (mode === "both") return go({ employeeId: employee.id, cycle: ui.cycle, side: "both" });
     const existing = draft(employee, mode);
-    if (!existing && role !== "HR") session.saveReview(employee.id, ui.cycle, mode, newReview());
+    if (!existing && role !== "HR") session.saveReview(employee.id, ui.cycle, mode, createDraft(employee, ui.cycle));
     const d = draft(employee, mode);
     if (d) {
       refreshTiles();
@@ -138,7 +140,8 @@ function setup() {
       rerender("confirm-cancel");
       return;
     }
-    for (const s of sides) session.saveReview(employee.id, ui.cycle, s, sampleReview(employee, ui.cycle, s));
+    const sampleTemplate = selectedTemplate(employee, ui.cycle);
+    for (const s of sides) session.saveReview(employee.id, ui.cycle, s, createSample(employee, ui.cycle, s, sampleTemplate));
     if (role !== "Employee") session.discardReview(employee.id, ui.cycle, "meeting");
     notice = null;
     refreshTiles();
@@ -152,13 +155,14 @@ function setup() {
     return h("div", { class: "status-item", "data-status": side },
       h("div", {},
         h("strong", {}, SIDE_NAMES[side] + ": " + st.label),
-        d && !d.complete ? h("div", { class: "hint" }, st.answered + " of 13 questions answered") : null,
+        d && !d.complete ? h("div", { class: "hint" }, st.answered + " of " + reviewQuestions(d, employee).length + " questions answered") : null,
+        d?.template ? h("div", { class: "hint template-version" }, "Template v" + d.template.version) : null,
         d?.sample ? h("div", { class: "hint" }, "Sample review") : null),
       d ? h("div", { class: "button-row" },
         btn(role === "HR" ? "View" : d.complete ? "View or edit" : "Continue", () => {
           notice = null;
           if (role !== "HR" && d.complete) {
-            d.step = FINISH_STEP;
+            d.step = finishStep(d, employee);
             session.saveReview(employee.id, ui.cycle, side, d);
           }
           go({ employeeId: employee.id, cycle: ui.cycle, side });
@@ -219,7 +223,7 @@ function setup() {
     h("div", { class: "button-row setup-actions" },
       btn(startLabel, () => {
         if (current?.complete && role !== "HR") {
-          current.step = FINISH_STEP;
+          current.step = finishStep(current, employee);
           session.saveReview(employee.id, ui.cycle, mode, current);
         }
         start();
@@ -239,11 +243,12 @@ function setup() {
   const aside = h("aside", { class: "card stack review-aside", "aria-label": "What this review includes" },
     h("h2", { class: "panel-title" }, "What this review includes"),
     h("ol", { class: "outline-list" },
-      h("li", {}, h("strong", {}, department.name), h("span", {}, "5 questions about day-to-day work")),
-      h("li", {}, h("strong", {}, "Behaviors"), h("span", {}, "5 questions on how people work together")),
-      h("li", {}, h("strong", {}, "Core values"), h("span", {}, "Own the Outcome · Make It Clear · Better Together")),
+      h("li", {}, h("strong", {}, department.name), h("span", {}, selectedTemplate(employee).sections["department:" + department.id].length + " questions about day-to-day work")),
+      h("li", {}, h("strong", {}, "Behaviors"), h("span", {}, selectedTemplate(employee).sections.behavior.length + " questions on how people work together")),
+      h("li", {}, h("strong", {}, "Core values"), h("span", {}, selectedTemplate(employee).sections.core.map((q) => q.label.replace(/^Core value · /, "")).join(" · "))),
       h("li", {}, h("strong", {}, "SMART goals"), h("span", {}, "Up to 3 goals for " + cycle.horizon)),
-      h("li", {}, h("strong", {}, "Feedback"), h("span", {}, "Strengths, growth and support"))),
+      h("li", {}, h("strong", {}, "Feedback"), h("span", {}, selectedTemplate(employee).sections.feedback.length + " optional feedback questions"))),
+    h("p", { class: "muted template-version" }, "Template v" + selectedTemplate(employee).version + " · " + estimateLabel(estimatedSeconds(selectedTemplate(employee), employee.department))),
     h("p", { class: "hint aside-note" }, role === "Employee"
       ? "Finishing your self-review keeps it ready for your manager in this demo. Nothing is sent to HR from one side alone."
       : "When both sides are complete, compare them side by side and prepare for the follow-up meeting. Nothing is sent to HR from one side alone."),
@@ -275,32 +280,26 @@ function discardControl(employee, role) {
 
 function progress(review, employee) {
   const step = review.step;
-  const left = timeLeft(review, employee);
+  const TOTAL_STEPS = reviewQuestions(review, employee).length + 3;
+  const template = reviewTemplate(review);
   const text = (step + 1) + " of " + TOTAL_STEPS + " steps";
+  const fill = h("div", { class: "progress-fill" });
+  fill.style.width = ((step + 1) / TOTAL_STEPS * 100) + "%";
   return h("div", { class: "review-progress" },
     h("div", { class: "progress-text" },
       h("strong", { id: "progress-count" }, text),
-      h("span", { class: "muted", id: "progress-time" }, timeText(left))),
+      h("span", { class: "muted", id: "progress-time" }, estimateLabel(estimatedSeconds(template, employee.department)))),
     h("div", {
       class: "progress-track", role: "progressbar", "aria-label": "Review progress",
       "aria-valuemin": "0", "aria-valuemax": String(TOTAL_STEPS), "aria-valuenow": String(step + 1),
       "aria-valuetext": text,
-    }, h("div", { class: "progress-fill", ...progressWidth(step) })));
+    }, fill));
 }
 
-function progressWidth(step) {
-  // CSS holds the sixteen progress positions.
-  return { "data-progress": String(step + 1) };
-}
-
-function timeText(left) {
-  return "About 15 min for the full review · " + (left > 0 ? "about " + left + " min left" : "ready to finish");
-}
-
-export function goalView(goal, number) {
+export function goalView(goal, number, review = null) {
   return h("div", { class: "goal-readout" },
     h("h4", {}, "Goal " + number),
-    h("dl", {}, GOAL_FIELDS.map((f) => {
+    h("dl", {}, reviewGoalFields(review).map((f) => {
       let value;
       if (f.key === "time") value = [formatDate(goal.date), goal.timing].filter(Boolean).join(" · ");
       else value = goal[f.key];
@@ -315,7 +314,14 @@ function flow(active) {
   const cycle = CYCLES[cycleId];
   const review = session.readReview(employee.id, cycleId, side);
   if (!review) return setup();
-  const questions = questionsFor(employee.department);
+
+  const questions = reviewQuestions(review, employee);
+  const GOAL_STEP = questions.length;
+  const FEEDBACK_STEP = GOAL_STEP + 1;
+  const FINISH_STEP = GOAL_STEP + 2;
+  const TOTAL_STEPS = GOAL_STEP + 3;
+  const GOAL_FIELDS = reviewGoalFields(review);
+  const FEEDBACK = { self: reviewFeedback(review, "self"), manager: reviewFeedback(review, "manager") };
   const readonly = role === "HR";
   const step = readonly ? FINISH_STEP : review.step;
 
@@ -326,8 +332,6 @@ function flow(active) {
       delete review.sample;
     }
     session.saveReview(employee.id, cycleId, side, review);
-    const time = document.getElementById("progress-time");
-    if (time) time.textContent = timeText(timeLeft(review, employee));
     if (role === "Employee") refreshTiles();
   };
 
@@ -390,7 +394,7 @@ function flow(active) {
     card.append(
       h("div", { class: "actions" },
         h("span", { class: "section-kicker" }, q.label),
-        h("span", { class: "muted" }, "Question " + (step + 1) + " of 13")),
+        h("span", { class: "muted" }, "Question " + (step + 1) + " of " + questions.length)),
       title(questionText(q, side, employee), "question-title"),
       q.section === "core" ? h("p", { class: "muted core-description" }, coreDescription(q)) : "",
       ratingGroup,
@@ -453,14 +457,13 @@ function flow(active) {
       });
       card.append(h("fieldset", { class: "goal-card", id: "goal-" + i },
         h("legend", { id: "goal-" + i + "-title", tabindex: "-1" }, "Goal " + (i + 1)),
-        h("div", { class: "people-grid" }, fields.slice(0, 4)),
-        fields[4],
+        h("div", { class: "people-grid" }, fields),
         h("div", { class: "actions" },
           btn("Check this goal", () => {
             checked = true;
             result.replaceChildren(h("div", { class: "goal-checks stack-sm" },
               h("div", { class: "actions" }, h("strong", {}, "Demo Mode goal check"), h("span", { class: "hint" }, "Suggestion · review before using")),
-              h("ul", {}, checkGoal(goal).map((c) => h("li", {},
+              h("ul", {}, checkGoal(goal, GOAL_FIELDS).map((c) => h("li", {},
                 h("strong", {}, c.label),
                 h("span", { class: c.clear ? "tag-done" : "tag-gap" }, c.status),
                 c.suggestion ? h("span", {}, c.suggestion) : null)))));
@@ -477,7 +480,7 @@ function flow(active) {
       card.append(h("div", {}, btn("Add another goal", () => {
         review.goals.push(emptyGoal());
         save(false);
-        rerender("goal-" + (review.goals.length - 1) + "-specific");
+        rerender("goal-" + (review.goals.length - 1) + "-" + GOAL_FIELDS[0].key);
       }, review.goals.length ? "ghost" : "primary", { id: "add-goal" })));
     }
     card.append(navigation(step, toStep, active, review, employee));
@@ -485,7 +488,7 @@ function flow(active) {
     card.append(
       h("span", { class: "section-kicker" }, SIDE_NAMES[side]),
       title("Feedback"),
-      h("p", { class: "muted" }, "All three questions are optional."));
+      h("p", { class: "muted" }, "All feedback questions are optional."));
     FEEDBACK[side].forEach((label, i) => {
       const id = "feedback-" + i;
       card.append(labeled(id, label, area(id, review.feedback[i], (v) => {
@@ -531,13 +534,16 @@ function flow(active) {
 
   return h("div", { class: "review-screen flow-screen" },
     h("div", { class: "card flow-top" },
-      h("div", { class: "flow-heading" }, h("strong", {}, SIDE_NAMES[side]), review.complete ? h("span", { class: "tag-done" }, "Complete") : null),
+      h("div", { class: "flow-heading" }, h("strong", {}, SIDE_NAMES[side]),
+        h("span", { class: "tag-neutral template-version" }, "Template v" + reviewTemplate(review).version), review.complete ? h("span", { class: "tag-done" }, "Complete") : null),
       header,
       readonly ? null : progress(review, employee)),
     card);
 }
 
 function navigation(step, toStep, active, review, employee) {
+  const FEEDBACK_STEP = reviewQuestions(review, employee).length + 1;
+  const FINISH_STEP = FEEDBACK_STEP + 1;
   return h("div", { class: "flow-nav" },
     btn("Back", () => toStep(step - 1)),
     h("div", { class: "button-row" },
@@ -548,10 +554,13 @@ function navigation(step, toStep, active, review, employee) {
 }
 
 export function summary(review, employee, side, edit) {
+  const GOAL_STEP = reviewQuestions(review, employee).length;
+  const FEEDBACK_STEP = GOAL_STEP + 1;
+  const FEEDBACK = { self: reviewFeedback(review, "self"), manager: reviewFeedback(review, "manager") };
   const editButton = (n, label) => edit
     ? btn("Edit", () => edit(n), "text-button", { "aria-label": "Edit " + label })
     : null;
-  const questions = questionsFor(employee.department);
+  const questions = reviewQuestions(review, employee);
   const goals = review.goals.filter((g) => !goalIsEmpty(g));
   let last = "";
   const list = h("div", { class: "summary-list" });
@@ -570,7 +579,7 @@ export function summary(review, employee, side, edit) {
   });
   list.append(
     h("div", { class: "summary-head" }, h("h3", { class: "summary-section" }, "SMART goals"), editButton(GOAL_STEP, "SMART goals")),
-    goals.length ? h("div", { class: "people-grid" }, goals.map((g, i) => goalView(g, i + 1))) : h("p", { class: "muted" }, "No goals added."),
+    goals.length ? h("div", { class: "people-grid" }, goals.map((g, i) => goalView(g, i + 1, review))) : h("p", { class: "muted" }, "No goals added."),
     h("div", { class: "summary-head" }, h("h3", { class: "summary-section" }, "Feedback"), editButton(FEEDBACK_STEP, "feedback")),
     h("div", { class: "stack-sm" }, FEEDBACK[side].map((label, i) => h("div", { class: "summary-feedback" },
       h("strong", {}, label),
@@ -616,3 +625,11 @@ export function renderReviews() {
 }
 
 screens.reviews = renderReviews;
+screens.reviewEstimate = () => {
+  const employee = currentEmployee();
+  const template = selectedTemplate(employee, ui.cycle);
+  return {
+    count: templateQuestions(template, employee.department).length,
+    estimate: estimateLabel(estimatedSeconds(template, employee.department)),
+  };
+};

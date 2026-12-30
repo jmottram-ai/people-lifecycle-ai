@@ -2,7 +2,7 @@ import { CYCLES } from "./data.js";
 import { session } from "./app.js";
 import { h, area } from "./dom.js";
 import { ratingText } from "./questions.js";
-import { compareReviews, discussionPrompts, feedbackList, goalIsEmpty } from "./review-model.js";
+import { compareReviews, discussionPrompts, feedbackList, goalIsEmpty, reviewTemplate } from "./review-model.js";
 import { reviewExtensions, btn, contextMeta, go, goalView } from "./reviews.js";
 import { reviewDetails, reviewDocument } from "./review-document.js";
 import { buildPdf } from "./pdf.js";
@@ -90,7 +90,7 @@ function comparison(employee, cycle, self, manager) {
     const list = review.goals.filter((g) => !goalIsEmpty(g));
     return h("div", { class: "stack-sm" },
       h("h3", { class: "panel-title" }, label),
-      list.length ? list.map((g, i) => goalView(g, i + 1)) : h("p", { class: "muted" }, "No goals added."));
+      list.length ? list.map((g, i) => goalView(g, i + 1, review)) : h("p", { class: "muted" }, "No goals added."));
   }
 
   const notes = readonly
@@ -112,6 +112,9 @@ function comparison(employee, cycle, self, manager) {
           h("h2", { id: "screen-title", tabindex: "-1", class: "screen-title" }, "Side-by-side review")),
         btn("Back to setup", () => { onlyGaps = false; go(null); })),
       contextMeta(employee, cycle),
+      h("p", { class: "muted template-version" }, "Template v" + reviewTemplate(self).version +
+        (reviewTemplate(manager).id !== reviewTemplate(self).id || reviewTemplate(manager).version !== reviewTemplate(self).version
+          ? " (self-review) · Template v" + reviewTemplate(manager).version + " (manager review)" : "")),
       h("div", { class: "average-grid" }, c.averages.map((a) =>
         h("div", { class: "average-card" },
           h("h3", {}, a.name),

@@ -1,7 +1,8 @@
+import { templates } from "./templates.js";
 import { session, ui, screens, render } from "./app.js";
 import { h } from "./dom.js";
 import { CYCLES, FIXED_EMPLOYEE_ID, departmentById, formatDate, employeeById } from "./data.js";
-import { newReview } from "./review-model.js";
+import { createDraft } from "./review-session.js";
 import { btn, employeeSelect, go, reviewExtensions } from "./reviews.js";
 import { scheduler, formatTime, dateOf, addMonths, DAY } from "./schedule.js";
 
@@ -30,6 +31,7 @@ function draftKey(reviewId) { return "schedule:" + reviewId; }
 session.onReviewChange((event) => {
   if (event.type === "cleared") {
     stop();
+    templates.clearAll();
     scheduler.reset();
     return;
   }
@@ -84,7 +86,7 @@ export function openScheduledReview(id, side) {
       tile: "Due " + formatDate(dueDate),
       horizon: "Next " + (months === 12 ? "year" : months + " months"),
       suggestedDate: addMonths(dueDate, months),
-      scheduled: true, employeeId: employee.id, cadence,
+      scheduled: true, employeeId: employee.id, cadence, template: r.template,
       scheduledDone: () => scheduler.get(id)?.completedAt !== null && scheduler.get(id) !== undefined,
     },
   });
@@ -104,7 +106,7 @@ export function openScheduledReview(id, side) {
   }
   if (role === "Employee") target = "self";
   if (target !== "both" && role !== "HR" && !session.readReview(employee.id, key, target)) {
-    session.saveReview(employee.id, key, target, newReview());
+    session.saveReview(employee.id, key, target, createDraft(employee, key));
   }
   if (role === "HR") {
     go({ employeeId: employee.id, cycle: key, side: "both" });
@@ -155,7 +157,9 @@ function timelineCard(r, role) {
   return h("article", { class: "schedule-review", "data-review": r.id, "data-status": r.status },
     h("div", { class: "actions" },
       h("h3", { class: "panel-title" }, r.title),
-      statusTag(r.status)),
+      h("div", { class: "button-row" },
+        r.template ? h("span", { class: "muted template-version" }, "Template v" + r.template.version) : null,
+        statusTag(r.status))),
     h("ol", { class: "schedule-timeline" },
       h("li", {}, h("strong", {}, r.opened ? "Opened" : "Opens"), h("span", {}, formatTime(r.opensAt))),
       r.reminders.map((rem) => h("li", {},
