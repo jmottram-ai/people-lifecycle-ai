@@ -97,6 +97,7 @@ test("browser: review submission, PDF download, HR inbox and employee copy leave
     assert.equal(await p.locator("#gap-summary").textContent(), "13 questions differ by 2 or more points.");
     await p.locator("#meeting-notes").fill("Private synthetic meeting note");
     await page.locator('[data-role-switch] [data-value="HR"]').click();
+    await page.click("#review-view-review");
     await p.getByRole("button", { name: "Side-by-side", exact: true }).click();
     await p.getByRole("button", { name: "Open side-by-side", exact: true }).click();
     assert.equal(await p.getByRole("button", { name: /^Submit to HR/ }).count(), 0);
@@ -130,6 +131,7 @@ test("browser: review submission, PDF download, HR inbox and employee copy leave
     assert.equal(bytes.subarray(0, 8).toString(), "%PDF-1.4");
 
     await page.locator('[data-role-switch] [data-value="HR"]').click();
+    await page.click("#review-view-review");
     await page.locator("#hr-inbox-summary").click();
     assert.equal(await page.locator(".inbox-item").count(), 2);
     await page.locator("#hr-inbox").getByRole("button", { name: "View HR-2027-0001" }).click();

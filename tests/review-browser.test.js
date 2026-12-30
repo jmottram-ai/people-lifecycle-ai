@@ -44,6 +44,7 @@ test("browser: keyboard ratings, separate drafts, roles and finishing a review",
     assert.match(await p.innerText(), /Self-review: complete/);
 
     await page.locator('[data-role-switch] [data-value="HR"]').click();
+    await page.click("#review-view-review");
     assert.equal(await p.locator("textarea").count(), 0);
     await p.getByRole("button", { name: "View self-review", exact: true }).click();
     assert.match(await p.innerText(), /Employee draft example/);

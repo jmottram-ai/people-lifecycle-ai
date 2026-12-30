@@ -76,6 +76,10 @@ export const records = { render: null };
 
 function tileData() {
   const role = session.getRole();
+  if (ui.tool === "reviews" && screens.dashboardTiles) {
+    const custom = screens.dashboardTiles();
+    if (custom) return custom;
+  }
   const inbox = role === "Employee" ? [] : session.readInbox();
   if (ui.tool === "coaching") {
     const notes = inbox.filter((e) => e.kind === "coaching");
@@ -104,9 +108,10 @@ function tileData() {
 
 export function refreshTiles() {
   tiles.setAttribute("aria-label", TOOLS.find((t) => t.id === ui.tool).label + " summary");
-  tiles.replaceChildren(...tileData().map(([label, value], i) =>
+  tiles.replaceChildren(...tileData().map(([label, value, note], i) =>
     h("div", { class: "kpi" + (i === 3 ? " k-turns" : "") },
-      h("div", { class: "label" }, label), h("div", { class: "value" }, String(value)))));
+      h("div", { class: "label" }, label), h("div", { class: "value" }, String(value)),
+      note === undefined ? null : h("div", { class: "sub2 dashboard-note" }, note))));
 }
 
 export function setTool(tool) {
