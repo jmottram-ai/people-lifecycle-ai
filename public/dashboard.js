@@ -61,7 +61,7 @@ function dashboard() {
         h("div", { class: "button-row hint dashboard-legend" },
           h("span", {}, h("i", { class: "legend-fill" }), "YTD completion: employees with a completed review"),
           h("span", {}, "On-time target: " + d.target + "%"))),
-      h("p", { class: "hint" }, "Lowest YTD completion first. YTD completion counts each employee once if at least one review was completed this year. On-time rate = reviews completed on time this year ÷ (reviews completed this year + reviews currently overdue). Only the on-time rate is measured against the " + d.target + "% target."),
+      h("p", { class: "hint" }, "Lowest YTD completion first. YTD completion counts each employee once if at least one review was completed this year. On-time rate = reviews completed on time this year ÷ (scheduled reviews completed this year + on-time linked manual reviews + reviews currently overdue). A manual review is included only if it matches a scheduled review and is submitted by that review's due date. Only the on-time rate is measured against the " + d.target + "% target."),
       h("div", { class: "department-list" }, d.groups.map((g, i) =>
         h("article", { class: "department-row" + (i === 0 && g.belowTarget ? " lowest" : ""), "data-group": g.name },
           h("div", { class: "department-name" },
