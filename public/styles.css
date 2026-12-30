@@ -759,6 +759,17 @@ table.people-table{width:100%;table-layout:fixed;border-collapse:collapse;font-s
   }
 }
 
+/* Long template names wrap inside their summary tiles. */
+#kpi-strip .kpi{min-width:0}
+#kpi-strip .kpi .label,#kpi-strip .kpi .value,#kpi-strip .kpi .sub2{
+  white-space:normal;overflow-wrap:anywhere;max-width:100%;
+}
+#kpi-strip[aria-label="Templates summary"] .kpi .value{line-height:1.25}
+@media(max-width:359.98px){
+  #kpi-strip[aria-label="Templates summary"] .kpi{padding-left:10px;padding-right:10px}
+  #kpi-strip[aria-label="Templates summary"] .kpi .value{font-size:17px}
+}
+
 @media (max-width:1180px){
   button,button.primary,button.ghost,button.text-button,.seg button,.tool-panel .seg button,.role-switch .seg button{
     box-sizing:border-box;min-height:44px;min-width:44px;
