@@ -9,7 +9,6 @@ export const CSP = "default-src 'self'; script-src 'self' https://static.cloudfl
 const SITEMAP_XML = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>' + CANONICAL_ORIGIN + '/</loc>\n  </url>\n</urlset>\n';
 const ROBOTS_TXT = "User-agent: *\nAllow: /\nSitemap: " + CANONICAL_ORIGIN + "/sitemap.xml\n";
 
-const FAVICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5Z" fill="#0b1630" stroke="#38bdf8" stroke-width="2"/><circle cx="12" cy="7" r="2.5" fill="#22c55e"/></svg>';
 
 export const MANIFEST = JSON.stringify({
   name: APP_NAME,
@@ -20,12 +19,25 @@ export const MANIFEST = JSON.stringify({
   theme_color: "#0a1120",
   background_color: "#0a1120",
   icons: [
-    { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-    { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-    { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    { src: "/icon-192.png?v=ae618ac2fb01", sizes: "192x192", type: "image/png", purpose: "any" },
+    { src: "/icon-512.png?v=b567028a37b0", sizes: "512x512", type: "image/png", purpose: "any" },
+    { src: "/icon-maskable-512.png?v=dda8edbd80b0", sizes: "512x512", type: "image/png", purpose: "maskable" },
   ],
 }, null, 2) + "\n";
 
+const FAVICON_TYPES = new Map([
+  ["/favicon.ico", "image/vnd.microsoft.icon"],
+  ["/favicon.svg", "image/svg+xml"],
+  ["/favicon-16x16.png", "image/png"],
+  ["/favicon-32x32.png", "image/png"],
+]);
+function withFaviconType(res, pathname) {
+  const type = FAVICON_TYPES.get(pathname);
+  if (!type || !(res.ok || res.status === 304)) return res;
+  const headers = new Headers(res.headers);
+  headers.set("content-type", type);
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
 export function isWorkersDevHost(hostname) {
   return hostname.toLowerCase().endsWith(".workers.dev");
 }
@@ -100,9 +112,6 @@ async function route(request, env, fetchImpl, url) {
   if (path === "/index.html") {
     return new Response(null, { status: 301, headers: { location: "/" + url.search, "cache-control": "public, max-age=3600" } });
   }
-  if (path === "/favicon.ico") {
-    return new Response(FAVICON_SVG, { headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "public, max-age=86400" } });
-  }
   if (HOME_ICON_SOURCES.has(path)) return serveHomeIcon(request, url, env, fetchImpl || fetch);
   if (path === "/manifest.webmanifest") {
     return new Response(MANIFEST, { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=3600" } });
@@ -132,7 +141,7 @@ async function route(request, env, fetchImpl, url) {
       const html = renderHome(await asset.text(), url);
       return new Response(await optimizeHome(html, env, url), { status: 200, headers });
     }
-    return env.ASSETS.fetch(request);
+    return withFaviconType(await env.ASSETS.fetch(request), path);
   }
   return new Response("Not Found", { status: 404 });
 }

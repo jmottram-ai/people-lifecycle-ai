@@ -91,7 +91,7 @@ test("manifest and home screen icons come through the hub proxy", async () => {
     assert.equal(missing.status, 502);
   }
   const files = await allFiles();
-  assert.deepEqual(files.filter((f) => /\.(svg|png|ico|jpe?g|webp|gif)$/i.test(f)), ["public/og-preview.png"], "only the text-only social preview is committed");
+  assert.deepEqual(files.filter((f) => /\.(svg|png|ico|jpe?g|webp|gif)$/i.test(f)).sort(), ["public/favicon-16x16.png", "public/favicon-32x32.png", "public/favicon.ico", "public/favicon.svg", "public/og-preview.png"], "only the shared emblem favicons and the social preview are committed");
 });
 
 test("shared styles use CSS variables defined once in the root", () => {
