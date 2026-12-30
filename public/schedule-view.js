@@ -10,6 +10,7 @@ export const SCHEDULE_STATUS = {
   open: "Open",
   overdue: "Overdue",
   completed: "Completed on time",
+  "completed-manual": "Submitted to HR",
   "completed-late": "Completed late",
 };
 
@@ -22,6 +23,8 @@ let noticeLimit = 12;
 let noticeFilter = "selected";
 let playing = null;
 
+const CADENCE_CYCLES = ["quarterly", "semiannual", "annual"];
+
 function draftKey(reviewId) { return "schedule:" + reviewId; }
 
 session.onReviewChange((event) => {
@@ -30,7 +33,12 @@ session.onReviewChange((event) => {
     scheduler.reset();
     return;
   }
-  if (!String(event.cycle).startsWith("schedule:")) return;
+  if (!String(event.cycle).startsWith("schedule:")) {
+    if (event.type === "submitted" && CADENCE_CYCLES.includes(event.cycle)) {
+      scheduler.recordManual(event.employeeId, event.cycle);
+    }
+    return;
+  }
   const id = event.cycle.slice("schedule:".length);
   if (event.type === "submitted") scheduler.complete(id);
   else if (event.type === "saved") scheduler.markSide(id, event.side, event.complete);
@@ -38,7 +46,7 @@ session.onReviewChange((event) => {
 
 export function statusTag(status) {
   const cls = status === "overdue" || status === "completed-late" ? "tag-gap"
-    : status === "completed" ? "tag-done"
+    : status === "completed" || status === "completed-manual" ? "tag-done"
     : status === "open" ? "tag-info" : "tag-neutral";
   return h("span", { class: cls }, SCHEDULE_STATUS[status]);
 }

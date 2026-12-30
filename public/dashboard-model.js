@@ -57,8 +57,8 @@ export function reviewDashboard(scheduler) {
   const company = summarize(people);
   const groups = reportingGroups().map((g) => {
     const stats = summarize(people.filter((p) => g.departments.includes(p.department)));
-    const belowTarget = stats.completionRate < C.onTimeTarget ||
-      (stats.onTimeRate !== null && stats.onTimeRate < C.onTimeTarget);
+    const total = stats.onTime + stats.late + stats.overdue;
+    const belowTarget = total > 0 && (stats.onTime * 100 / total) < C.onTimeTarget;
     const parts = [];
     if (stats.overdue) parts.push(stats.overdue + " overdue");
     if (stats.dueThisWeek) parts.push(stats.dueThisWeek + " due in the next 7 days");
@@ -67,7 +67,6 @@ export function reviewDashboard(scheduler) {
     let prompt = "";
     if (belowTarget) {
       prompt = (parts.length ? parts.join(", ") + ". " : "") +
-        remaining + " of " + stats.employees + " employees have no completed review in " + year + ". " +
         "Ask the manager what would help the team complete reviews on time.";
     }
     return { ...g, ...stats, belowTarget, prompt };

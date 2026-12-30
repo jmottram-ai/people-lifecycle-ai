@@ -161,7 +161,7 @@ export function createScheduler(options = {}) {
         !(item.kind === "intro" && p.introBeforeHistory);
       if (item.opensAt < from && !currentlyOpen) continue;
       if (item.kind === "intro" && mine.some((r) => r.kind === "intro")) continue;
-      if (mine.some((r) => r.opensAt === item.opensAt || r.dueAt === item.dueAt)) continue;
+      if (mine.some((r) => r.kind !== "manual" && (r.opensAt === item.opensAt || r.dueAt === item.dueAt))) continue;
       const created = insert(p, item);
       processReview(created);
       mine.push(created);
@@ -172,7 +172,7 @@ export function createScheduler(options = {}) {
   function extend() {
     for (const p of people.values()) {
       if (!p.startDate || p.generatedThrough >= horizon()) continue;
-      const last = reviews.filter((r) => r.employeeId === p.id).reduce((n, r) => Math.max(n, r.opensAt), -Infinity);
+      const last = reviews.filter((r) => r.employeeId === p.id && r.kind !== "manual").reduce((n, r) => Math.max(n, r.opensAt), -Infinity);
       generate(p, Math.max(now, last + 1, p.scheduleFrom ?? -Infinity));
     }
   }
@@ -249,7 +249,7 @@ export function createScheduler(options = {}) {
   function view(r) {
     const p = people.get(r.employeeId);
     let status = !r.opened ? "upcoming" : now > r.dueAt ? "overdue" : "open";
-    if (r.completedAt !== null) status = r.completedAt > r.dueAt ? "completed-late" : "completed";
+    if (r.completedAt !== null) status = r.kind === "manual" ? "completed-manual" :  r.completedAt > r.dueAt ? "completed-late" : "completed";
     return {
       ...structuredClone(r),
       status,
@@ -334,6 +334,19 @@ export function createScheduler(options = {}) {
       processReview(r);
       r.completedAt = now;
       r.submitted = { self: true, manager: true };
+    },
+    recordManual(employeeId, cycle) {
+      const p = people.get(employeeId);
+      if (!p || !CADENCE_MONTHS[cycle]) throw new Error("Unknown employee or review cycle.");
+      const r = insert(p, {
+        kind: "manual", cadence: cycle, title: CYCLES[cycle].name + " review (manual)",
+        opensAt: now, dueAt: now,
+      });
+      r.opened = true;
+      r.completedAt = now;
+      r.submitted = { self: true, manager: true };
+      r.status = "completed";
+      return r.id;
     },
     reset: initialize,
   };
