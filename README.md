@@ -10,14 +10,11 @@ simulated HR records inbox. The Cloudflare Worker has no storage bindings.
 
 ## How this works
 
-People Lifecycle AI is a portfolio demo for the fictional company Northvale Works. Switch between Employee, Manager and HR to see the same employee lifecycle from each role.
-
-- Employees and managers write quarterly, semi-annual and annual reviews and compare their answers side by side before the manager submits a review to HR.
-- HR follows review schedules and completion and maintains the review and survey templates.
-- Managers document compliments and coaching conversations.
-- The engagement survey shows aggregated, anonymous results.
-
-All company and employee data is synthetic. Reviews and coaching remain only in the open page's memory and disappear when the page is reloaded.
+- Switch between Employee, Manager and HR to try each role. HR enters a start date, and the simulated clock opens reviews on the selected quarterly, semi-annual or annual cadence.
+- Employees and managers complete their reviews separately and compare the answers side by side. Submitting sends a simulated record to HR while the page remains open.
+- HR maintains versioned review and survey templates. A review keeps the template version that was active when it opened.
+- Managers document compliments and coaching, check their wording, and prepare an employee copy.
+- The engagement survey reports results only for groups large enough to protect anonymity. HR can see participation and preview simulated reminders.
 
 ## Development
 

@@ -1,14 +1,14 @@
 // Static UI and shared ES modules. No storage bindings or secrets.
-// No custom domain or route until the approved launch.
+// Production attaches people.jmottram-ai.com (zone jmottram-ai.com); preview uses workers.dev.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "people-lifecycle-ai",
   "account_id": "67f02f64e0b2fb8fb6db621a859ef931",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["global_fetch_strictly_public"],
   "workers_dev": true,
   "preview_urls": true,
+  "routes": [{ "pattern": "people.jmottram-ai.com", "custom_domain": true }],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",

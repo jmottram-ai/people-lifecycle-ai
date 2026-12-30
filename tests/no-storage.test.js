@@ -52,7 +52,7 @@ test("the Worker has only an asset binding and refuses record submissions unread
   // Remove full-line comments before parsing the JSONC configuration.
   const config = JSON.parse(readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8")
     .split("\n").filter((line) => !line.trim().startsWith("//")).join("\n"));
-  assert.equal(config.routes, undefined);
+  assert.deepEqual(config.routes, [{ pattern: "people.jmottram-ai.com", custom_domain: true }]);
   assert.equal(config.env.preview.routes, undefined);
   assert.equal(config.assets.binding, "ASSETS");
 
