@@ -10,14 +10,17 @@ const PREVIEW = "https://people-lifecycle-ai-preview.jmottram-ai.workers.dev";
 const get = (path = "/", origin = PROD) => handleRequest(new Request(origin + path), env);
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 
-test("home page is a coming-soon placeholder with the shared header", async () => {
+test("home page has the demo navigation and the shared header", async () => {
   const res = await get();
   assert.equal(res.status, 200);
   const html = await res.text();
   assert.equal(APP_NAME, "People Lifecycle AI");
   assert.ok(html.includes("<h1>" + APP_NAME + "</h1>"));
   assert.ok(html.includes("<title>" + APP_NAME + " | Jason Mottram</title>"));
-  assert.match(html, /<h2 id="homeTitle">Coming soon<\/h2>/);
+  assert.match(html, /id="tool-panel"[^>]*role="tabpanel"/);
+  assert.ok(html.indexOf('id="view-controls"') < html.indexOf('id="kpi-strip"'));
+  assert.ok(html.includes("Notes are never saved. Live AI, if you turn it on, sends the text for one answer and keeps nothing."));
+  assert.ok(html.includes('property="og:image" content="https://people.jmottram-ai.com/og-preview.png"'));
   assert.doesNotMatch(html, /@@[A-Z_]+@@/);
   const emblem = html.match(/<a class="badge-home site-emblem-link"[^]*?<\/a>/)?.[0] || "";
   assert.match(emblem, /href="https:\/\/jmottram-ai.com"/);
@@ -88,7 +91,7 @@ test("manifest and home screen icons come through the hub proxy", async () => {
     assert.equal(missing.status, 502);
   }
   const files = await allFiles();
-  assert.deepEqual(files.filter((f) => /\.(svg|png|ico|jpe?g|webp|gif)$/i.test(f)), []);
+  assert.deepEqual(files.filter((f) => /\.(svg|png|ico|jpe?g|webp|gif)$/i.test(f)), ["public/og-preview.png"], "only the text-only social preview is committed");
 });
 
 test("shared styles use CSS variables defined once in the root", () => {

@@ -1,6 +1,9 @@
 import { createMemorySession } from "./memory.js";
 
-// One session per page load. Future review and coaching screens use this same session.
+import { h, segmented } from "./dom.js";
+import { CYCLES, EMPLOYEES, FIXED_EMPLOYEE_ID, employeeById } from "./data.js";
+
+// One session per page load. Every review and coaching screen uses this same session.
 export const session = createMemorySession();
 
 // Discard memory when leaving, including a page that could be restored from the back/forward cache.
@@ -40,3 +43,125 @@ if (img) {
     if (img.isConnected) img.setAttribute("src", "https://jmottram-ai.com/brand/site-emblem-dark.svg");
   });
 }
+
+// ---- Page shell: role, tool tabs and summary tiles ----
+const TOOLS = [
+  { id: "reviews", label: "Reviews" },
+  { id: "coaching", label: "Coaching" },
+  { id: "survey", label: "Engagement Survey" },
+];
+
+function parseTool(value) {
+  return TOOLS.some((t) => t.id === value) ? value : "reviews";
+}
+
+export const ui = {
+  tool: parseTool(new URLSearchParams(location.search).get("tool")),
+  employeeId: EMPLOYEES[0].id,
+  cycle: "annual",
+};
+
+export function currentEmployee() {
+  return employeeById(session.getRole() === "Employee" ? FIXED_EMPLOYEE_ID : ui.employeeId);
+}
+
+const content = document.getElementById("tool-panel");
+const controls = document.getElementById("view-controls");
+const tiles = document.getElementById("kpi-strip");
+const bottom = document.getElementById("records");
+
+// Later screens register themselves here without changing navigation.
+export const screens = {};
+export const records = { render: null };
+
+function tileData() {
+  const role = session.getRole();
+  const inbox = role === "Employee" ? [] : session.readInbox();
+  if (ui.tool === "coaching") {
+    const notes = inbox.filter((e) => e.kind === "coaching");
+    return [
+      ["Compliments this session", notes.filter((e) => e.content.type === "Compliment").length],
+      ["Concerns this session", notes.filter((e) => e.content.type === "Concern").length],
+      ["Follow-ups set this session", notes.filter((e) => e.content.followUp).length],
+      ["Sent to HR this session", notes.length],
+    ];
+  }
+  if (ui.tool === "survey") {
+    return screens.surveyTiles ? screens.surveyTiles() : [
+      ["Responses", "44 of 56"], ["Response rate", "79%"], ["Target", "80%"], ["Days left", "5"],
+    ];
+  }
+  const sent = inbox.filter((e) => e.kind === "review").length;
+  return [
+    ["Review cycle", CYCLES[ui.cycle].tile],
+    ["Questions per review", "13"],
+    ["Estimated time", "About 15 min"],
+    role === "Employee"
+      ? ["Self-review", (session.readReview(FIXED_EMPLOYEE_ID, ui.cycle, "self")?.complete ? "Complete" : session.readReview(FIXED_EMPLOYEE_ID, ui.cycle, "self") ? "In progress" : "Not started")]
+      : ["Sent to HR this session", sent],
+  ];
+}
+
+export function refreshTiles() {
+  tiles.setAttribute("aria-label", TOOLS.find((t) => t.id === ui.tool).label + " summary");
+  tiles.replaceChildren(...tileData().map(([label, value], i) =>
+    h("div", { class: "kpi" + (i === 3 ? " k-turns" : "") },
+      h("div", { class: "label" }, label), h("div", { class: "value" }, String(value)))));
+}
+
+export function setTool(tool) {
+  ui.tool = parseTool(tool);
+  const params = new URLSearchParams(location.search);
+  // Keep only navigation parameters.
+  const next = new URLSearchParams();
+  if (params.has("from")) next.set("from", params.get("from"));
+  next.set("tool", ui.tool);
+  history.replaceState(null, "", location.pathname + "?" + next.toString());
+  render();
+  document.getElementById("tab-" + ui.tool)?.focus({ preventScroll: true });
+}
+
+export function render() {
+  const role = session.getRole();
+  const available = TOOLS;
+  controls.replaceChildren(
+    h("div", { class: "role-switch" },
+      h("span", { class: "lbl", id: "role-label" }, "View as"),
+      segmented("View as", ["Employee", "Manager", "HR"].map((r) => [r, r]), role, (next) => {
+        session.setRole(next);
+        render();
+        controls.querySelector(`[data-role-switch] [data-value="${next}"]`)?.focus({ preventScroll: true });
+      }, { "data-role-switch": "true" }),
+      role === "Employee" ? h("span", { class: "muted role-context" }, employeeById(FIXED_EMPLOYEE_ID).name + " · Operations") : null,
+      role === "HR" ? h("span", { class: "muted role-context" }, "Reviews are view only") : null,
+    ),
+    h("div", {
+      class: "tool-tabs", role: "tablist", "aria-label": "Tools",
+      onkeydown: (e) => {
+        const i = available.findIndex((t) => t.id === ui.tool);
+        let n = null;
+        if (e.key === "ArrowRight") n = (i + 1) % available.length;
+        if (e.key === "ArrowLeft") n = (i - 1 + available.length) % available.length;
+        if (e.key === "Home") n = 0;
+        if (e.key === "End") n = available.length - 1;
+        if (n !== null) { e.preventDefault(); setTool(available[n].id); }
+      },
+    }, available.map((t) => h("button", {
+      type: "button", role: "tab", id: "tab-" + t.id,
+      "aria-selected": String(ui.tool === t.id),
+      "aria-controls": "tool-panel",
+      tabindex: ui.tool === t.id ? "0" : "-1",
+      onclick: () => setTool(t.id),
+    }, t.label))),
+  );
+  refreshTiles();
+  content.setAttribute("aria-labelledby", "tab-" + ui.tool);
+  const screen = screens[ui.tool];
+  const label = TOOLS.find((t) => t.id === ui.tool).label;
+  content.replaceChildren(screen ? screen() : h("section", { class: "card" },
+    h("div", { class: "card-head" }, h("h2", {}, label)),
+    h("p", { class: "muted" }, label + " is coming soon.")));
+  bottom.replaceChildren(...(records.render && role !== "Employee" ? [records.render()].filter(Boolean) : []));
+}
+
+render();

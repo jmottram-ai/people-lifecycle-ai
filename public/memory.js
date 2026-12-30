@@ -7,49 +7,38 @@ export const DELIVERY = Object.freeze({
   hrAndEmployee: "To HR and employee",
 });
 
+const reviewKey = (employeeId, cycle, side) => {
+  if (!employeeId || !cycle || !["self", "manager", "meeting"].includes(side)) throw new Error("Unknown review draft.");
+  return JSON.stringify(["review", employeeId, cycle, side]);
+};
+const coachingKey = (employeeId) => JSON.stringify(["coaching", employeeId]);
+
 export function createMemorySession() {
   const drafts = new Map();
   const inbox = [];
   let role = "Manager";
   let sequence = 0;
 
-  function checkKind(kind) {
-    if (kind !== "review" && kind !== "coaching") throw new Error("Unknown record type.");
+  const save = (key, value) => drafts.set(key, structuredClone(value));
+  const read = (key) => drafts.has(key) ? structuredClone(drafts.get(key)) : undefined;
+
+  function saveReview(employeeId, cycle, side, value) { save(reviewKey(employeeId, cycle, side), value); }
+  function readReview(employeeId, cycle, side) { return read(reviewKey(employeeId, cycle, side)); }
+  function discardReview(employeeId, cycle, side) { drafts.delete(reviewKey(employeeId, cycle, side)); }
+
+  function coachingDraft(employeeId, ...args) {
+    const key = coachingKey(employeeId);
+    if (args.length) save(key, args[0]);
+    return read(key);
   }
 
-  function saveDraft(kind, value) {
-    checkKind(kind);
-    drafts.set(kind, structuredClone(value));
-  }
-
-  function readDraft(kind) {
-    checkKind(kind);
-    return drafts.has(kind) ? structuredClone(drafts.get(kind)) : undefined;
-  }
-
-  function discardDraft(kind) {
-    checkKind(kind);
-    drafts.delete(kind);
-  }
-
-  /**
-   * Records a simulated delivery. buildPdf receives the final content and receipt details
-   * and must return the finished PDF before the inbox or the draft changes.
-   */
-  function submit(kind, { sendToEmployee = false, buildPdf } = {}) {
-    checkKind(kind);
-    if (!drafts.has(kind)) throw new Error("No draft to submit.");
+  function record(kind, content, keys, { sendToEmployee = false, buildPdf } = {}) {
     if (typeof buildPdf !== "function") throw new Error("A PDF builder is required.");
-    const content = structuredClone(drafts.get(kind));
-    if (kind === "review" && !(content?.selfComplete && content?.managerComplete)) {
-      throw new Error("Complete both the self-review and the manager review before submitting.");
-    }
     const receipt = "HR-2027-" + String(sequence + 1).padStart(4, "0");
     const timestamp = new Date().toISOString();
     const delivery = sendToEmployee ? DELIVERY.hrAndEmployee : DELIVERY.hr;
     const pdf = buildPdf({ receipt, timestamp, kind, delivery, content: structuredClone(content) });
     if (!pdf || typeof pdf.then === "function") throw new Error("The PDF builder must return a finished PDF.");
-
     const entry = {
       receipt,
       timestamp,
@@ -62,7 +51,7 @@ export function createMemorySession() {
     };
     inbox.push(entry);
     sequence += 1;
-    drafts.delete(kind);
+    for (const key of keys) drafts.delete(key);
     return {
       receipt,
       timestamp,
@@ -72,20 +61,32 @@ export function createMemorySession() {
     };
   }
 
-  function readInbox() {
-    return structuredClone(inbox);
+  function submitReview(employeeId, cycle, details, options = {}) {
+    if (role !== "Manager") throw new Error("Only the Manager view can submit a review.");
+    const self = readReview(employeeId, cycle, "self");
+    const manager = readReview(employeeId, cycle, "manager");
+    if (!self?.complete || !manager?.complete) {
+      throw new Error("Complete both the self-review and the manager review before submitting.");
+    }
+    const meetingNotes = readReview(employeeId, cycle, "meeting") || "";
+    return record("review", { ...structuredClone(details), self, manager, meetingNotes },
+      ["self", "manager", "meeting"].map((side) => reviewKey(employeeId, cycle, side)), options);
   }
 
-  function getRole() {
-    return role;
+  function submitCoaching(employeeId, options = {}) {
+    if (role === "Employee") throw new Error("The Employee view cannot submit coaching.");
+    const key = coachingKey(employeeId);
+    if (!drafts.has(key)) throw new Error("No draft to submit.");
+    return record("coaching", read(key), [key], options);
   }
 
+  function readInbox() { return structuredClone(inbox); }
+  function getRole() { return role; }
   // Changing role only changes which screens are offered; drafts stay in memory.
   function setRole(next) {
     if (!["Employee", "Manager", "HR"].includes(next)) throw new Error("Unknown role.");
     role = next;
   }
-
   function clearAll() {
     drafts.clear();
     inbox.length = 0;
@@ -93,5 +94,10 @@ export function createMemorySession() {
     role = "Manager";
   }
 
-  return { saveDraft, readDraft, discardDraft, submit, readInbox, getRole, setRole, clearAll };
+  return {
+    saveReview, readReview, discardReview, submitReview,
+    saveCoaching: (employeeId, value) => { coachingDraft(employeeId, value); },
+    readCoaching: (employeeId) => coachingDraft(employeeId),
+    submitCoaching, readInbox, getRole, setRole, clearAll,
+  };
 }

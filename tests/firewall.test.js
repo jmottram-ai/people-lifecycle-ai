@@ -15,7 +15,7 @@ const patterns = [
 test("firewall: repository contents and file names contain no excluded terms", async () => {
   const hits = [];
   for (const f of await allFiles()) {
-    const text = f + "\n" + readFileSync(new URL("../" + f, import.meta.url), "utf8");
+    const text = f + "\n" + (f.endsWith(".png") ? "" : readFileSync(new URL("../" + f, import.meta.url), "utf8"));
     for (const re of patterns) if (re.test(text)) hits.push(f + " matches " + re.source);
   }
   assert.deepEqual(hits, []);
