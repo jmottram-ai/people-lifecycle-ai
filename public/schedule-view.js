@@ -383,7 +383,7 @@ screens.reviews = () => {
       clockCard(id),
       employeeRecord(id),
       appendMore(notifications(id), id),
-      role === "HR" ? upcomingList() : null);
+      role === "HR" && !reviewViews.dashboard ? upcomingList() : null);
   } else if (view === "dashboard" && role === "HR" && reviewViews.dashboard) {
     body = reviewViews.dashboard();
   } else {

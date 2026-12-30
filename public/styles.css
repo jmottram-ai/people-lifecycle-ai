@@ -660,6 +660,36 @@ table.people-table{width:100%;table-layout:fixed;border-collapse:collapse;font-s
  .review-subnav button{flex:1 1 auto}
 }
 
+/* People: HR reviews dashboard */
+.kpi .dashboard-note{font-size:12px;color:var(--muted);margin-top:3px}
+.dashboard-alert{color:var(--amber-text);font-weight:700}
+.dashboard-legend span{display:inline-flex;align-items:center;gap:6px}
+.dashboard-legend i{display:inline-block;width:12px;height:10px}
+.legend-fill{background:var(--accent);border-radius:2px}
+.dashboard-legend .legend-target{width:2px;height:14px;background:var(--text)}
+.department-list{display:flex;flex-direction:column;gap:10px}
+.department-row{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(180px,1.6fr) minmax(150px,.8fr);gap:12px 24px;padding:14px;background:var(--card2);border:1px solid var(--line);border-radius:var(--radius-md);align-items:center}
+.department-row.lowest{border-color:var(--amber-line)}
+.department-name,.department-timing{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fit{width:fit-content}
+.department-progress{display:flex;flex-direction:column;gap:6px;min-width:0}
+.department-bar{position:relative;height:12px;background:var(--field);border:1px solid var(--line-strong);border-radius:99px}
+.department-fill{height:100%;background:var(--accent);border-radius:99px}
+.department-fill.below{background:#7aa7d9}
+.department-target{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text);transform:translateX(-1px)}
+.department-prompt{grid-column:1/-1;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:8px}
+.department-prompt strong{color:var(--text)}
+#dashboard-list button.active{background:var(--blue-bg);border-color:var(--accent);color:var(--blue-text)}
+.dashboard-table .text-button{padding-top:0;font-weight:600;text-align:left;overflow-wrap:anywhere}
+@media(max-width:900px){
+ .department-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .department-progress{grid-column:1/-1;grid-row:2}
+}
+@media(max-width:480px){
+ .department-row{grid-template-columns:minmax(0,1fr)}
+ .department-progress{grid-row:auto}
+}
+
 /* Reserve space before the interactive page replaces the initial markup. */
 #kpi-strip{min-height:73px}
 #kpi-strip .kpi{box-sizing:border-box;min-height:73px;min-width:0;overflow-wrap:anywhere}
