@@ -2,7 +2,7 @@ import { APP_NAME, HOME_SCREEN_NAME, CANONICAL_ORIGIN, REPO_URL } from "../publi
 // Suite bar and ?from= handoff banner, filled in by the Worker so the page never shifts.
 export const SUITE_APPS = [
   { id: "field-sales", label: "Field Sales", url: "https://map.jmottram-ai.com/" },
-  { id: "triage", label: "Triage", url: "https://triage.jmottram-ai.com/" },
+  { id: "triage", label: "Service Coordinator", url: "https://triage.jmottram-ai.com/" },
   { id: "inventory", label: "Inventory", url: "https://inventory.jmottram-ai.com/" },
   { id: "people", label: "People", url: "https://people.jmottram-ai.com/" },
   { id: "marketing", label: "Marketing", url: "https://marketing.jmottram-ai.com/" },
