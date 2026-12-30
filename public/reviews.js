@@ -2,6 +2,7 @@ import { createDraft, createSample, selectedTemplate } from "./review-session.js
 import { estimateLabel, estimatedSeconds, templateQuestions } from "./templates.js";
 import { session, ui, currentEmployee, screens, refreshTiles, render } from "./app.js";
 import { h, segmented, area } from "./dom.js";
+import { showAssist, cancelAssist } from "./live-ai.js";
 import { CYCLES, DEPARTMENTS, EMPLOYEES, ROSTER, departmentById, formatDate } from "./data.js";
 import { questionText, ratingText, RATINGS, NOT_OBSERVED } from "./questions.js";
 import {
@@ -429,7 +430,8 @@ function flow(active) {
         update();
         if (checked) {
           checked = false;
-          result.replaceChildren(h("p", { class: "muted" }, "Goal changed. Check this goal again to update the suggestions."));
+            cancelAssist(result);
+            result.replaceChildren(h("p", { class: "hint" }, "Goal changed. Check this goal again to update the suggestions."));
         }
       };
       const fields = GOAL_FIELDS.map((f) => {
@@ -461,12 +463,15 @@ function flow(active) {
         h("div", { class: "actions" },
           btn("Check this goal", () => {
             checked = true;
-            result.replaceChildren(h("div", { class: "goal-checks stack-sm" },
+            const demo = h("div", { class: "goal-checks stack-sm" },
               h("div", { class: "actions" }, h("strong", {}, "Demo Mode goal check"), h("span", { class: "hint" }, "Suggestion · review before using")),
               h("ul", {}, checkGoal(goal, GOAL_FIELDS).map((c) => h("li", {},
                 h("strong", {}, c.label),
                 h("span", { class: c.clear ? "tag-done" : "tag-gap" }, c.status),
-                c.suggestion ? h("span", {}, c.suggestion) : null)))));
+                c.suggestion ? h("span", {}, c.suggestion) : null))));
+            const text = GOAL_FIELDS.map((f) => f.label + " (" + f.prompt + "): " +
+              (f.key === "time" ? [goal.date, goal.timing].filter(Boolean).join(" · ") : goal[f.key] || "")).join("\n");
+            showAssist(result, "goal", text, demo);
           }),
           btn("Remove goal", () => {
             review.goals.splice(i, 1);

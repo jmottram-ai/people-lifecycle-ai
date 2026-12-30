@@ -10,4 +10,6 @@ import "./coaching.js";
 import "./survey-view.js";
 import "./participation.js";
 
+import "./live-ai.js";
+
 render();

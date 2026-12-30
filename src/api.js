@@ -1,5 +1,6 @@
 // Read-only hosting for the static UI. Reviews and coaching stay in the browser.
 import { HOME_ICON_SOURCES, serveHomeIcon } from "./home-icons.js";
+import { handleAssist } from "./assist.js";
 import { renderHome } from "./suite.js";
 import { APP_NAME, HOME_SCREEN_NAME, CANONICAL_ORIGIN } from "../public/brand.js";
 
@@ -85,8 +86,9 @@ async function optimizeHome(html, env, url) {
 
 async function route(request, env, fetchImpl, url) {
   const path = url.pathname;
+  if (path === "/api/assist" && request.method === "POST") return handleAssist(request, fetchImpl || fetch);
   if (request.method !== "GET" && request.method !== "HEAD") {
-    // Refuse without reading the body. The optional stateless /api/assist endpoint is added separately.
+    // Refuse without reading the body. Only the optional stateless /api/assist endpoint accepts POST.
     return json({ error: { code: "method_not_allowed", message: "This demo does not accept or save records." } }, 405, { allow: "GET, HEAD" });
   }
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);

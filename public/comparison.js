@@ -1,8 +1,9 @@
 import { CYCLES } from "./data.js";
 import { session } from "./app.js";
 import { h, area } from "./dom.js";
+import { discussionPanel } from "./comparison-assist.js";
 import { ratingText } from "./questions.js";
-import { compareReviews, discussionPrompts, feedbackList, goalIsEmpty, reviewTemplate, finishStep } from "./review-model.js";
+import { compareReviews, feedbackList, goalIsEmpty, reviewTemplate, finishStep } from "./review-model.js";
 import { reviewExtensions, btn, contextMeta, go, goalView } from "./reviews.js";
 import { reviewDetails, reviewDocument } from "./review-document.js";
 import { buildPdf } from "./pdf.js";
@@ -156,12 +157,7 @@ function comparison(employee, cycle, self, manager) {
           h("strong", {}, item.label),
           h("p", { class: item.text ? "wrap-text" : "muted" }, item.text || "No answer provided.")))))),
 
-    h("section", { class: "card stack" },
-      h("div", { class: "actions" },
-        h("h2", { class: "panel-title" }, "Discussion prompts for the meeting"),
-        h("span", { class: "hint" }, "Demo Mode · Suggestion · review before using")),
-      h("ol", { class: "discussion-list" }, discussionPrompts(c).map((p) => h("li", {}, p))),
-      notes),
+    discussionPanel(c, notes),
 
     h("section", { class: "card stack submit-card" },
       h("h2", { class: "panel-title" }, "Send the completed review"),

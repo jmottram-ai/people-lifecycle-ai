@@ -1,6 +1,7 @@
 import { validDate } from "./review-model.js";
 import { session, ui, screens, render } from "./app.js";
 import { h, segmented, area } from "./dom.js";
+import { showAssist, cancelAssist, isLiveAi } from "./live-ai.js";
 import { EMPLOYEES, departmentById, employeeById, formatDate } from "./data.js";
 import { btn, employeeSelect } from "./reviews.js";
 import { buildPdf } from "./pdf.js";
@@ -77,6 +78,7 @@ export function renderCoaching() {
     d.notes = value;
     count.textContent = value.length + " / 2,000 characters";
     tone = null;
+    cancelAssist(toneBox);
     toneBox.replaceChildren();
     persist();
   }, {
@@ -244,6 +246,9 @@ export function renderCoaching() {
       h("div", {}, btn("Check tone", () => {
         tone = { employeeId: id, findings: checkTone(d.notes), empty: !d.notes.trim() };
         showTone();
+        if (isLiveAi() && d.notes.trim()) {
+          showAssist(toneBox, "tone", d.notes, toneBox.firstElementChild);
+        }
       }, "ghost", { id: "coaching-check-tone" })),
       toneBox),
     field("nextStep", "Agreed next step (optional)", nextStep),
