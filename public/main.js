@@ -7,5 +7,6 @@ import "./dashboard.js";
 import "./template-view.js";
 
 import "./coaching.js";
+import "./survey-view.js";
 
 render();

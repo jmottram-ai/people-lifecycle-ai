@@ -713,6 +713,47 @@ table.people-table{width:100%;table-layout:fixed;border-collapse:collapse;font-s
 #coaching-type button{min-height:44px}
 .coaching-tone-list{margin:0;padding-left:20px}
 
+/* People: engagement survey */
+.survey-question{border:1px solid var(--line);border-radius:var(--radius-md);background:var(--card2);padding:14px;margin:0;min-width:0}
+.survey-question legend{padding:0 5px;font-weight:600;font-size:15px;max-width:100%;overflow-wrap:anywhere}
+.survey-question>.hint{margin:0 0 10px}
+.survey-scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.survey-option{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius-sm);cursor:pointer;font-size:13px;min-width:0}
+.survey-option:has(input:checked){border-color:var(--accent);background:var(--blue-bg)}
+.survey-option:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.survey-option input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--accent)}
+.survey-number{display:none}
+.survey-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.survey-stat{background:var(--card2);border:1px solid var(--line);border-radius:var(--radius-md);padding:12px;min-width:0;overflow-wrap:anywhere}
+.survey-stat>strong{display:block;font-size:22px;margin-top:4px}
+.survey-results{display:flex;flex-direction:column}
+.survey-result{padding:12px 0;border-bottom:1px solid var(--line);min-width:0}
+.survey-result p{margin:0 0 6px}
+.survey-result:last-child{border-bottom:0}
+.survey-result-values{display:flex;gap:6px 16px;align-items:baseline;flex-wrap:wrap}
+.survey-bar{height:7px;background:var(--line);border-radius:8px;margin-top:8px;overflow:hidden}
+.survey-bar-fill{height:100%;background:var(--accent);border-radius:8px}
+.survey-picker{width:min(100%,340px)}
+.survey-followups{list-style:none;padding:0;margin:0}
+.survey-followups li{padding:10px 0;border-bottom:1px solid var(--line)}
+.survey-followups p{margin:3px 0}
+.survey-chart-wrap{width:100%;overflow-x:auto}
+.survey-chart{display:block;width:100%;height:auto;min-width:300px}
+.chart-grid{stroke:var(--line);stroke-width:1}
+.chart-label{fill:var(--muted);font-size:13px}
+.chart-line{stroke:var(--accent);stroke-width:3}
+.chart-point{fill:var(--accent)}
+.chart-marker{stroke:var(--amber-text);stroke-width:1.5;stroke-dasharray:5 5}
+.survey-markers{margin:0;padding-left:20px;color:var(--muted);font-size:13px}
+@media(max-width:760px){
+ .survey-scale{grid-template-columns:minmax(0,1fr);gap:6px}
+ .survey-option{min-height:44px;padding:6px 12px}
+ .survey-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .survey-chart{min-width:480px}
+ .chart-label{font-size:16px}
+}
+.survey-chart{max-width:1000px;margin:0 auto;max-height:340px}
+
 /* Reserve space before the interactive page replaces the initial markup. */
 #kpi-strip{min-height:73px}
 #kpi-strip .kpi{box-sizing:border-box;min-height:73px;min-width:0;overflow-wrap:anywhere}
@@ -773,6 +814,13 @@ table.people-table{width:100%;table-layout:fixed;border-collapse:collapse;font-s
 @media(max-width:359.98px){
   #kpi-strip[aria-label="Templates summary"] .kpi{padding-left:10px;padding-right:10px}
   #kpi-strip[aria-label="Templates summary"] .kpi .value{font-size:17px}
+}
+
+/* Separate the first time-axis label from the lowest score label on phones. */
+@media(max-width:600px){
+ .survey-chart .chart-label-first{text-anchor:start}
+ .survey-chart .chart-label-last{text-anchor:end}
+ .survey-chart .chart-x-label{transform:translateY(8px)}
 }
 
 @media (max-width:1180px){
