@@ -3,7 +3,7 @@ import { APP_NAME, HOME_SCREEN_NAME, CANONICAL_ORIGIN, REPO_URL } from "../publi
 export const SUITE_APPS = [
   { id: "field-sales", label: "Field Sales", url: "https://map.jmottram-ai.com/" },
   { id: "triage", label: "Service Coordinator", url: "https://triage.jmottram-ai.com/" },
-  { id: "inventory", label: "Inventory", url: "https://inventory.jmottram-ai.com/" },
+  { id: "inventory", label: "Inventory", fullName: "Parts Inventory & Controls", url: "https://inventory.jmottram-ai.com/" },
   { id: "people", label: "Engagement", url: "https://people.jmottram-ai.com/" },
   { id: "marketing", label: "Marketing", url: "https://marketing.jmottram-ai.com/" },
 ];
@@ -17,14 +17,17 @@ export function parseFrom(raw) {
   return SUITE_APPS.find((a) => a.id === id && a.id !== CURRENT) || null;
 }
 
+const nameAttrs = (a) => a.fullName ? ' title="' + a.fullName.replace(/&/g, '&amp;') + '" aria-label="' + a.fullName.replace(/&/g, '&amp;') + '"' : '';
+const fromName = (a) => a.fullName || a.label;
+
 export function suiteTopHtml(from = null) {
   const items = SUITE_APPS.map((a) => a.id === CURRENT
-    ? '<li><span class="suite-item suite-current" data-app="' + a.id + '" aria-current="page">' + a.label + '</span></li>'
-    : '<li><a class="suite-item" data-app="' + a.id + '" href="' + a.url + '?from=' + CURRENT + '">' + a.label + '</a></li>').join("");
+    ? '<li><span class="suite-item suite-current" data-app="' + a.id + '" aria-current="page"' + nameAttrs(a) + '>' + a.label + '</span></li>'
+    : '<li><a class="suite-item" data-app="' + a.id + '" href="' + a.url + '?from=' + CURRENT + '"' + nameAttrs(a) + '>' + a.label + '</a></li>').join("");
   const banner = from
     ? '<div class="suite-handoff" id="suiteHandoff" role="region" aria-label="Handoff" data-from="' + from.id + '">' +
-      '<span class="suite-handoff-text">You came here from <strong>' + from.label + '</strong></span>' +
-      '<a class="suite-back" href="' + from.url + '">← Back to ' + from.label + '</a>' +
+      '<span class="suite-handoff-text">You came here from <strong>' + fromName(from) + '</strong></span>' +
+      '<a class="suite-back" href="' + from.url + '">← Back to ' + fromName(from) + '</a>' +
       '<button type="button" class="suite-dismiss" id="suiteDismiss" aria-label="Dismiss this message">×</button></div>'
     : "";
   return START + ' data-current="' + CURRENT + '"><nav class="suite-bar" aria-label="Demo suite"><span class="suite-name">Demo suite</span><ul>' + items + '</ul></nav>' + banner + '</div>';

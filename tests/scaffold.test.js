@@ -42,9 +42,9 @@ test("suite bar has five items in order, with People current and working handoff
   const labels = [...bar.matchAll(/class="suite-item[^"]*"[^>]*>([^<]+)</g)].map((m) => m[1]);
   assert.deepEqual(labels, ["Field Sales", "Service Coordinator", "Inventory", "Engagement", "Marketing"]);
   assert.equal((bar.match(/aria-current="page"/g) || []).length, 1);
-  assert.match(bar, /aria-current="page">Engagement</);
+  assert.match(bar, /aria-current="page"[^>]*>Engagement</);
   assert.ok(bar.includes('href="https://marketing.jmottram-ai.com/?from=people"'));
-  for (const [id, name] of [["map", "Field Sales"], ["field-sales", "Field Sales"], ["triage", "Service Coordinator"], ["inventory", "Inventory"], ["marketing", "Marketing"]]) {
+  for (const [id, name] of [["map", "Field Sales"], ["field-sales", "Field Sales"], ["triage", "Service Coordinator"], ["inventory", "Parts Inventory & Controls"], ["marketing", "Marketing"]]) {
     const page = await (await get("/?from=" + id)).text();
     assert.ok(page.includes("← Back to " + name), id);
   }
