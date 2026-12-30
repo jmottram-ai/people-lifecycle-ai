@@ -816,6 +816,13 @@ table.people-table{width:100%;table-layout:fixed;border-collapse:collapse;font-s
   #kpi-strip[aria-label="Templates summary"] .kpi .value{font-size:17px}
 }
 
+/* Separate the first time-axis label from the lowest score label on phones. */
+@media(max-width:600px){
+ .survey-chart .chart-label-first{text-anchor:start}
+ .survey-chart .chart-label-last{text-anchor:end}
+ .survey-chart .chart-x-label{transform:translateY(8px)}
+}
+
 @media (max-width:1180px){
   button,button.primary,button.ghost,button.text-button,.seg button,.tool-panel .seg button,.role-switch .seg button{
     box-sizing:border-box;min-height:44px;min-width:44px;

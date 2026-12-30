@@ -94,6 +94,8 @@ export function createSurveyStore(templateStore = defaultTemplates, privacy = SU
       if (!visible.has(g)) {
         return {
           name: g, hidden: true,
+          protectedByNoDepartment: r.participation.get(NO_DEPARTMENT) < min &&
+            hidden().some((name) => name !== NO_DEPARTMENT),
           participation: null,
           questions: r.template.sections.survey.map((q) => ({ id: q.id, trendId: q.trendId, text: q.text, hidden: true })),
           overall: null, comments: null,

@@ -228,6 +228,11 @@ function roundPicker(report) {
       : null);
 }
 
+function privacyNote() {
+  return h("p", { class: "hint survey-privacy-note" },
+    "Some results are hidden to protect a small “Prefer not to say” group.");
+}
+
 function departmentScorecard(role) {
   const report = surveys.report(selectedRound);
   if (!group) group = DEPARTMENTS[0].surveyGroup;
@@ -249,6 +254,7 @@ function departmentScorecard(role) {
       h("h2", { id: "screen-title", tabindex: "-1", class: "screen-title" }, role === "HR" ? "Department scorecard" : "Manager scorecard"),
       roundPicker(report),
       picker,
+      g.hidden && g.protectedByNoDepartment ? privacyNote() : null,
       g.hidden
         ? h("p", { class: "callout", id: "survey-hidden" }, "Results are hidden to keep answers anonymous. Results are shown only for groups with at least " +
             SURVEY_PRIVACY.minimumResponses + " responses; another group may also be hidden to prevent identifying a smaller group.")
@@ -323,7 +329,9 @@ function trendChart(series) {
   ticks.forEach((t, i) => {
     if (typeof t.value === "number") chart.append(svg("circle", { cx: x(i), cy: y(t.value), r: 5, class: "chart-point" }));
     if (ticks.length <= 8 || i === 0 || i === ticks.length - 1 || i % Math.ceil(ticks.length / 6) === 0) {
-      chart.append(svg("text", { x: x(i), y: height - bottom + 23, "text-anchor": "middle", class: "chart-label" }, t.label));
+      const alignment = ticks.length > 1 && i === 0 ? " chart-label-first"
+        : ticks.length > 1 && i === ticks.length - 1 ? " chart-label-last" : "";
+      chart.append(svg("text", { x: x(i), y: height - bottom + 23, "text-anchor": "middle", class: "chart-label chart-x-label" + alignment }, t.label));
     }
   });
   return h("div", { class: "survey-chart-wrap", tabindex: "0", role: "region", "aria-label": "Survey trend chart" }, chart);
@@ -374,6 +382,7 @@ function executiveScorecard() {
         stat("Reporting groups below " + SURVEY_CONFIG.engagementTarget.toFixed(1), String(below.length)),
         stat("Comments received", c.comments === null ? "Hidden" : String(c.comments))),
       h("p", { class: "muted", id: "survey-score-label" }, c.scoreLabel),
+      report.groups.some((g) => g.protectedByNoDepartment) ? privacyNote() : null,
       h("table", { class: "people-table", role: "table" },
         h("thead", { role: "rowgroup" }, h("tr", { role: "row" },
           ["Reporting group", "Responses", "Response rate", "Engagement average"].map((name) => h("th", { scope: "col", role: "columnheader" }, name)))),
