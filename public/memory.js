@@ -110,6 +110,7 @@ export function createMemorySession() {
     onReviewChange(listener) { listeners.push(listener); },
     saveCoaching: (employeeId, value) => { coachingDraft(employeeId, value); },
     readCoaching: (employeeId) => coachingDraft(employeeId),
+    discardCoaching: (employeeId) => { drafts.delete(coachingKey(employeeId)); },
     submitCoaching, readInbox, getRole, setRole, clearAll,
   };
 }
