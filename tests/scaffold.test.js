@@ -27,7 +27,7 @@ test("home page has the demo navigation and the shared header", async () => {
   assert.match(emblem, /src="https:\/\/jmottram-ai.com\/brand\/site-emblem-dark.svg"/);
   assert.match(emblem, /alt="Back to jmottram-ai.com home"/);
   assert.ok(html.indexOf(emblem) < html.indexOf("<h1>"));
-  assert.match(html, /Updated Jan 3[^]*How this works[^]*Demo Mode · \$0[^]*>GitHub</);
+  assert.match(html, /Updated Dec 30[^]*How this works[^]*Demo Mode · \$0[^]*>GitHub</);
   assert.ok(html.includes("https://github.com/jmottram-ai/people-lifecycle-ai#how-this-works"));
   assert.ok(html.includes('href="https://github.com/jmottram-ai/people-lifecycle-ai"'));
   assert.equal((html.match(/<div class="kpi[ "]/g) || []).length, 4);
