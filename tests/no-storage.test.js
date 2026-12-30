@@ -53,7 +53,7 @@ test("the Worker has only an asset binding and refuses record submissions unread
   const config = JSON.parse(readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8")
     .split("\n").filter((line) => !line.trim().startsWith("//")).join("\n"));
   assert.deepEqual(config.routes, [{ pattern: "people.jmottram-ai.com", custom_domain: true }]);
-  assert.equal(config.env.preview.routes, undefined);
+  assert.deepEqual(config.env.preview.routes, []);
   assert.equal(config.assets.binding, "ASSETS");
 
   for (const path of ["/", "/api/reviews", "/api/coaching", "/api/templates", "/api/survey", "/api/assist", "/index.html"]) {

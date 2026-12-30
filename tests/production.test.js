@@ -15,7 +15,7 @@ test("production uses the People custom domain without preview-only settings", (
   assert.equal(config.vars?.HOME_ICON_ORIGIN, undefined);
   assert.equal(config.vars?.HOME_ICONS_SOURCE, undefined);
   assert.equal(config.env.preview.name, "people-lifecycle-ai-preview");
-  assert.equal(config.env.preview.routes, undefined);
+  assert.deepEqual(config.env.preview.routes, []);
   assert.deepEqual(config.env.preview.compatibility_flags, ["global_fetch_strictly_public"]);
   assert.equal(config.env.preview.vars.HOME_ICON_ORIGIN, "https://visual-jmottram-ai-hub.jmottram-ai.workers.dev");
 });

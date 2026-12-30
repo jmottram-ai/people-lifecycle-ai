@@ -17,6 +17,7 @@
   "env": {
     "preview": {
       "name": "people-lifecycle-ai-preview",
+      "routes": [],
       "compatibility_flags": ["global_fetch_strictly_public"],
       "workers_dev": true,
       "preview_urls": true,
