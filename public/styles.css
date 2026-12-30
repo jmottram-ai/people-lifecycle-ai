@@ -772,6 +772,14 @@ table.people-table{width:100%;table-layout:fixed;border-collapse:collapse;font-s
  .participation-row>button{width:100%}
 }
 
+/* People: optional Live AI */
+.ai-dialog{width:min(480px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--line-strong);border-radius:var(--radius);padding:20px}
+.ai-dialog::backdrop{background:var(--overlay)}
+.ai-dialog>*+*{margin-top:14px}
+.ai-dialog input,.ai-dialog select{width:100%;min-height:44px}
+button.badge{cursor:pointer;font-family:inherit;min-height:44px}
+.ai-dialog p{margin-bottom:0}
+
 /* Reserve space before the interactive page replaces the initial markup. */
 #kpi-strip{min-height:73px}
 #kpi-strip .kpi{box-sizing:border-box;min-height:73px;min-width:0;overflow-wrap:anywhere}

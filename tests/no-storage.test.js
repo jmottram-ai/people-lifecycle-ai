@@ -58,6 +58,7 @@ test("the Worker has only an asset binding and refuses record submissions unread
 
   for (const path of ["/", "/api/reviews", "/api/coaching", "/api/templates", "/api/survey", "/api/assist", "/index.html"]) {
     for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
+      if (path === "/api/assist" && method === "POST") continue; // Covered by the stateless Live AI tests.
       const request = new Request("https://people.jmottram-ai.com" + path, { method, body: "synthetic" });
       const res = await handleRequest(request, env, () => { throw new Error("unexpected outbound request"); });
       assert.equal(res.status, 405, method + " " + path);

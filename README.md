@@ -1,7 +1,9 @@
 # People Lifecycle AI
 
-Coming soon: an employee lifecycle portfolio demo covering reviews, coaching and engagement surveys.
-All company and employee data will be synthetic.
+A portfolio demo for the fictional company Northvale Works: employee and manager reviews, automated review schedules, HR dashboards and templates, coaching records, and anonymous engagement surveys.
+All company and employee data is synthetic.
+
+Demo Mode is the default. Optional Live AI uses the visitor's own API key, held only in memory, and sends scrubbed text for a single requested suggestion.
 
 Reviews and coaching exist only in the open page's memory. Reloading the page discards drafts and the
 simulated HR records inbox. The Cloudflare Worker has no storage bindings.
