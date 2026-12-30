@@ -1,6 +1,6 @@
 import { session, ui, currentEmployee, screens, refreshTiles, render } from "./app.js";
 import { h, segmented, area } from "./dom.js";
-import { CYCLES, DEPARTMENTS, EMPLOYEES, departmentById, formatDate } from "./data.js";
+import { CYCLES, DEPARTMENTS, EMPLOYEES, ROSTER, departmentById, formatDate } from "./data.js";
 import { questionsFor, questionText, ratingText, RATINGS, NOT_OBSERVED, FEEDBACK } from "./questions.js";
 import {
   TOTAL_STEPS, GOAL_STEP, FEEDBACK_STEP, FINISH_STEP, SIDE_NAMES, GOAL_FIELDS,
@@ -93,10 +93,11 @@ function choice(id, label, options, current, onChange) {
     }, { id }));
 }
 
-export function employeeSelect(id, employee, onChange) {
+export function employeeSelect(id, employee, onChange, all = false) {
+  const people = all ? ROSTER : [...EMPLOYEES, ...(employee.additional ? [employee] : [])];
   const select = h("select", { id, onchange: (e) => onChange(e.target.value) },
     DEPARTMENTS.map((d) => h("optgroup", { label: d.name },
-      EMPLOYEES.filter((e) => e.department === d.id).map((e) =>
+      people.filter((e) => e.department === d.id).map((e) =>
         h("option", { value: e.id, selected: e.id === employee.id }, e.name)))));
   select.value = employee.id;
   return select;
@@ -182,7 +183,14 @@ function setup() {
     notice ? h("p", { class: "callout success", role: "status" }, notice) : null,
     h("div", { class: "setup-fields" },
       h("div", { class: "stack-sm" },
-        choice("cycle", "Review period", Object.values(CYCLES).map((c) => [c.id, c.name]), ui.cycle, (v) => { ui.cycle = v; }),
+        cycle.scheduled
+          ? h("div", { class: "stack-sm" },
+              h("span", { class: "field-label" }, "Scheduled review"),
+              h("strong", {}, cycle.label),
+              h("div", { class: "button-row" },
+                btn("Back to schedule", () => reviewExtensions.showSchedule?.()),
+                btn("Use a manual review", () => { ui.cycle = "annual"; rerender("cycle-annual"); })))
+          : choice("cycle", "Review period", ["quarterly", "semiannual", "annual"].map((c) => [c, CYCLES[c].name]), ui.cycle, (v) => { ui.cycle = v; }),
         h("p", { class: "hint" }, cycle.label + " · Goals for: " + cycle.horizon)),
       h("div", { class: "stack-sm" },
         choice("mode", "Review",
@@ -193,6 +201,7 @@ function setup() {
         ? h("div", { class: "field" }, h("span", { class: "field-label" }, "Employee"), h("strong", { class: "fixed-employee" }, employee.name))
         : labeled("employee-select", "Employee", employeeSelect("employee-select", employee, (id) => {
             ui.employeeId = id;
+            if (CYCLES[ui.cycle].scheduled && CYCLES[ui.cycle].employeeId !== id) ui.cycle = "annual";
             confirmation = null;
             notice = null;
             rerender("employee-select");
@@ -396,16 +405,16 @@ function flow(active) {
     card.append(
       h("div", { class: "actions" }, h("span", { class: "section-kicker" }, "Goals for " + cycle.horizon), h("span", { class: "muted" }, review.goals.length + " of 3 goals")),
       title("SMART goals"),
-      h("p", { class: "muted" }, cycleId === "quarterly"
+      h("p", { class: "muted" }, (cycleId === "quarterly" || CYCLES[cycleId].cadence === "quarterly")
         ? "Goals are optional for a quarterly review. You can add up to 3."
         : "Write up to 3 goals for the next review period. At least one goal is recommended."));
     const hasGoals = review.goals.some((g) => !goalIsEmpty(g));
-    const warning = h("p", { class: "callout warn", id: "goal-warning", hidden: cycleId === "quarterly" || hasGoals },
+    const warning = h("p", { class: "callout warn", id: "goal-warning", hidden: (cycleId === "quarterly" || CYCLES[cycleId].cadence === "quarterly") || hasGoals },
       "No goals yet. Adding at least one goal helps focus the next review period, but you can continue without one.");
 
     const update = () => {
       save();
-      warning.hidden = cycleId === "quarterly" || review.goals.some((g) => !goalIsEmpty(g));
+      warning.hidden = (cycleId === "quarterly" || CYCLES[cycleId].cadence === "quarterly") || review.goals.some((g) => !goalIsEmpty(g));
     };
 
     review.goals.forEach((goal, i) => {

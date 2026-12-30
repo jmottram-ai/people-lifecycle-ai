@@ -1,3 +1,4 @@
+import { CYCLES } from "./data.js";
 import { session } from "./app.js";
 import { h, area } from "./dom.js";
 import { ratingText } from "./questions.js";
@@ -66,6 +67,7 @@ function comparison(employee, cycle, self, manager) {
       if (!currentSelf?.complete || !currentManager?.complete) {
         throw new Error("Complete both the self-review and the manager review before submitting.");
       }
+      if (CYCLES[cycle].scheduledDone?.()) throw new Error("This scheduled review has already been submitted.");
       const details = reviewDetails(employee, cycle);
       details.document = reviewDocument(details, employee, currentSelf, currentManager, notes);
       const result = session.submitReview(employee.id, cycle, details, { sendToEmployee, buildPdf });

@@ -634,6 +634,32 @@ table.people-table{width:100%;table-layout:fixed;border-collapse:collapse;font-s
 
 .setup-fields #mode:has(button:only-child){width:auto;align-self:flex-start}
 
+/* People: simulated review schedule */
+.review-subnav{display:flex;gap:8px;flex-wrap:wrap}
+.review-subnav button[aria-current="page"]{background:var(--blue-bg);border-color:var(--accent);color:var(--blue-text)}
+.clock-card{border-color:var(--blue-line)}
+.clock-card h2{margin-top:4px}
+.schedule-picker{width:min(100%,340px);min-width:0}
+.schedule-edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end}
+.schedule-review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.schedule-review{background:var(--card2);border:1px solid var(--line);border-radius:var(--radius-md);padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.schedule-timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.schedule-timeline li{display:grid;grid-template-columns:minmax(110px,.8fr) minmax(0,1.2fr);gap:3px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.schedule-timeline li>span:last-child:nth-child(3){grid-column:2}
+.schedule-history summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.schedule-history[open] summary{margin-bottom:8px}
+.notice-list{list-style:none;padding:0;margin:0}
+.notice-list li{padding:10px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}
+.notice-list li.actions{display:flex;flex-direction:row;align-items:center;justify-content:space-between}
+@media(max-width:900px){.schedule-review-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .schedule-edit{grid-template-columns:minmax(0,1fr)}
+ .schedule-picker{width:100%}
+ .schedule-timeline li{grid-template-columns:minmax(0,1fr)}
+ .schedule-timeline li>span:last-child:nth-child(3){grid-column:auto}
+ .review-subnav button{flex:1 1 auto}
+}
+
 /* Reserve space before the interactive page replaces the initial markup. */
 #kpi-strip{min-height:73px}
 #kpi-strip .kpi{box-sizing:border-box;min-height:73px;min-width:0;overflow-wrap:anywhere}
