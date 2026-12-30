@@ -874,3 +874,11 @@ button.badge{cursor:pointer;font-family:inherit;min-height:44px}
    box-sizing:border-box;min-height:44px;min-width:44px;
  }
 }
+
+/* Fit the renamed Engagement navigation item on small phones. */
+@media (max-width:359.98px){
+ .suite-bar .suite-item{font-size:10.5px;padding:0;letter-spacing:-.35px}
+}
+@media (min-width:360px) and (max-width:399.98px){
+ .suite-bar .suite-item{font-size:11px;padding:0 1px;letter-spacing:-.25px}
+}
