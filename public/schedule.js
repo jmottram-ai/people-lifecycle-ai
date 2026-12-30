@@ -153,11 +153,13 @@ export function createScheduler(options = {}) {
     }
   }
 
-  function generate(p, from) {
+  function generate(p, from, includeOpen = false) {
     if (!p.startDate) return;
     const mine = reviews.filter((r) => r.employeeId === p.id);
     for (const item of calculateSchedule(p.startDate, p.cadence, horizon())) {
-      if (item.opensAt < from) continue;
+      const currentlyOpen = includeOpen && item.opensAt <= now && item.dueAt >= now &&
+        !(item.kind === "intro" && p.introBeforeHistory);
+      if (item.opensAt < from && !currentlyOpen) continue;
       if (item.kind === "intro" && mine.some((r) => r.kind === "intro")) continue;
       if (mine.some((r) => r.opensAt === item.opensAt || r.dueAt === item.dueAt)) continue;
       const created = insert(p, item);
@@ -287,7 +289,10 @@ export function createScheduler(options = {}) {
       reviews = reviews.filter((r) => r.employeeId !== id || r.opened);
       // Hiring date corrections never create a second introductory review.
       const intro = calculateSchedule(startDate, cadence, horizon())[0];
-      generate(p, now);
+      const noticeCount = notices.length;
+      generate(p, now, true);
+      // Notices for a review already open are sent when HR saves the new date.
+      for (const n of notices.slice(noticeCount)) n.time = now;
       if (p.introBeforeHistory) {
         reviews = reviews.filter((r) => !(r.employeeId === id && r.kind === "intro" && !r.opened && r.opensAt === intro.opensAt));
       }

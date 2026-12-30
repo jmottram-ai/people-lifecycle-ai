@@ -185,3 +185,44 @@ test("browser: HR enters a start date, advances the clock, and employee and mana
     await b.close();
   }
 });
+
+test("HR adding a start date opens a currently active introductory review and sends its notices", () => {
+  const s = createScheduler();
+  s.setEmployee("chris-bell", { startDate: "2026-10-01", cadence: "semiannual" }, "HR");
+  const intro = s.reviews("chris-bell").filter((r) => r.kind === "intro");
+  assert.equal(intro.length, 1);
+  assert.equal(dateOf(intro[0].opensAt), "2026-12-30");
+  assert.equal(dateOf(intro[0].dueAt), "2027-01-13");
+  assert.equal(intro[0].status, "open");
+  const notices = s.notices().filter((n) => n.reviewId === intro[0].id);
+  assert.deepEqual(notices.map((n) => [n.type, n.recipient]).sort(), [["opened", "manager"], ["opened", "self"]]);
+  assert.ok(notices.every((n) => n.time === s.now()));
+
+  s.setEmployee("chris-bell", { startDate: "2026-10-02", cadence: "annual" }, "HR");
+  assert.equal(s.reviews("chris-bell").filter((r) => r.kind === "intro").length, 1);
+  assert.equal(s.notices().filter((n) => n.reviewId === intro[0].id).length, 2);
+
+  const past = createScheduler();
+  past.setEmployee("chris-bell", { startDate: "2025-10-01", cadence: "annual" }, "HR");
+  assert.equal(past.reviews("chris-bell").some((r) => r.kind === "intro"), false);
+});
+
+test("browser: saving Chris Bell's start date shows the open introductory review and notices", async (t) => {
+  if (!browserAvailable()) return t.skip("Chrome is not installed");
+  const b = await openPage();
+  try {
+    const { page } = b;
+    await page.locator('[data-role-switch] [data-value="HR"]').click();
+    await page.click("#review-view-schedule");
+    await page.selectOption("#schedule-employee", "chris-bell");
+    await page.fill("#schedule-start-date", "2026-10-01");
+    await page.locator("#tool-panel").getByRole("button", { name: "Add start date" }).click();
+    const intro = page.locator('#employee-schedule .schedule-review[data-status="open"]');
+    assert.equal(await intro.count(), 1);
+    assert.match(await intro.innerText(), /90-day introductory review/);
+    assert.match(await intro.innerText(), /Dec 30, 2026/);
+    assert.match(await intro.innerText(), /Jan 13, 2027/);
+    assert.match(await page.locator("#review-notifications").innerText(), /90-day introductory review is open/);
+    assert.deepEqual(relevantErrors(b.errors), []);
+  } finally { await b.close(); }
+});
