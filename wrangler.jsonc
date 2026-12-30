@@ -1,0 +1,31 @@
+// Static UI and shared ES modules. No storage bindings or secrets.
+// No custom domain or route until the approved launch.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "people-lifecycle-ai",
+  "account_id": "67f02f64e0b2fb8fb6db621a859ef931",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "env": {
+    "preview": {
+      "name": "people-lifecycle-ai-preview",
+      "workers_dev": true,
+      "preview_urls": true,
+      "vars": {
+        "HOME_ICON_ORIGIN": "https://visual-jmottram-ai-hub.jmottram-ai.workers.dev"
+      },
+      "assets": {
+        "directory": "./public",
+        "binding": "ASSETS",
+        "run_worker_first": true
+      }
+    }
+  }
+}

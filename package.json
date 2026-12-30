@@ -1,0 +1,16 @@
+{
+  "name": "people-lifecycle-ai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Employee reviews, coaching and engagement surveys with 100% synthetic data. Reviews and coaching stay in memory only.",
+  "scripts": {
+    "dev": "wrangler dev --env preview",
+    "test": "node --test tests/*.test.js",
+    "deploy:preview": "wrangler deploy --env preview"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

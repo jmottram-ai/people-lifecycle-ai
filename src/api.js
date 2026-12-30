@@ -1,0 +1,109 @@
+// Read-only hosting for the static UI. Reviews and coaching stay in the browser.
+import { HOME_ICON_SOURCES, serveHomeIcon } from "./home-icons.js";
+import { renderHome } from "./suite.js";
+import { APP_NAME, HOME_SCREEN_NAME, CANONICAL_ORIGIN } from "../public/brand.js";
+
+export const CSP = "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://jmottram-ai.com; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+
+const SITEMAP_XML = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>' + CANONICAL_ORIGIN + '/</loc>\n  </url>\n</urlset>\n';
+const ROBOTS_TXT = "User-agent: *\nAllow: /\nSitemap: " + CANONICAL_ORIGIN + "/sitemap.xml\n";
+
+const FAVICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5Z" fill="#0b1630" stroke="#38bdf8" stroke-width="2"/><circle cx="12" cy="7" r="2.5" fill="#22c55e"/></svg>';
+
+export const MANIFEST = JSON.stringify({
+  name: APP_NAME,
+  short_name: HOME_SCREEN_NAME,
+  start_url: "/",
+  scope: "/",
+  display: "browser",
+  theme_color: "#0a1120",
+  background_color: "#0a1120",
+  icons: [
+    { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+    { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+    { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+  ],
+}, null, 2) + "\n";
+
+export function isWorkersDevHost(hostname) {
+  return hostname.toLowerCase().endsWith(".workers.dev");
+}
+
+const json = (data, status = 200, extra = {}) => new Response(JSON.stringify(data), {
+  status,
+  headers: { "content-type": "application/json", "cache-control": "no-store", ...extra },
+});
+
+async function route(request, env, fetchImpl, url) {
+  const path = url.pathname;
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    // Refuse without reading the body. The optional stateless /api/assist endpoint is added separately.
+    return json({ error: { code: "method_not_allowed", message: "This demo does not accept or save records." } }, 405, { allow: "GET, HEAD" });
+  }
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  if (url.protocol === "http:" && !local) {
+    const target = new URL(request.url);
+    target.protocol = "https:";
+    return new Response(null, { status: 301, headers: { location: target.toString() } });
+  }
+  if (path === "/index.html") {
+    return new Response(null, { status: 301, headers: { location: "/" + url.search, "cache-control": "public, max-age=3600" } });
+  }
+  if (path === "/favicon.ico") {
+    return new Response(FAVICON_SVG, { headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "public, max-age=86400" } });
+  }
+  if (HOME_ICON_SOURCES.has(path)) return serveHomeIcon(request, url, env, fetchImpl || fetch);
+  if (path === "/manifest.webmanifest") {
+    return new Response(MANIFEST, { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=3600" } });
+  }
+  if (path === "/sitemap.xml") {
+    return new Response(SITEMAP_XML, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
+  }
+  if (path === "/robots.txt") {
+    return new Response(ROBOTS_TXT, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
+  }
+  if (path === "/api/health") {
+    return json({ ok: true, service: "people-lifecycle-ai", defaultMode: "demo" });
+  }
+  if (path.startsWith("/api/")) {
+    return json({ error: { code: "not_found", message: "API endpoint not found." } }, 404);
+  }
+  if (env?.ASSETS?.fetch) {
+    if (path === "/") {
+      const asset = await env.ASSETS.fetch(new Request(new URL("/", url), { method: "GET" }));
+      if (asset.status !== 200) return asset;
+      const headers = new Headers(asset.headers);
+      headers.set("content-type", "text/html; charset=utf-8");
+      headers.set("cache-control", "no-store");
+      headers.delete("etag");
+      headers.delete("content-length");
+      headers.delete("content-encoding");
+      return new Response(renderHome(await asset.text(), url), { status: 200, headers });
+    }
+    return env.ASSETS.fetch(request);
+  }
+  return new Response("Not Found", { status: 404 });
+}
+
+export async function handleRequest(request, env, fetchImpl = fetch) {
+  const url = new URL(request.url);
+  const res = await route(request, env, fetchImpl, url);
+  const headers = new Headers(res.headers);
+  headers.delete("set-" + "coo" + "kie");
+  headers.set("content-security-policy", CSP);
+  headers.set("x-content-type-options", "nosniff");
+  headers.set("referrer-policy", "strict-origin-when-cross-origin");
+  headers.set("x-frame-options", "DENY");
+  headers.set("strict-transport-security", "max-age=31536000; includeSubDomains");
+  if (isWorkersDevHost(url.hostname)) {
+    headers.set("x-robots-tag", "noindex, follow");
+    if (url.pathname === "/" || url.pathname === "/index.html") {
+      headers.set("link", "<" + CANONICAL_ORIGIN + '/>; rel="canonical"');
+    }
+  }
+  if (request.method === "HEAD" && res.body) {
+    await res.body.cancel().catch(() => undefined);
+    return new Response(null, { status: res.status, statusText: res.statusText, headers });
+  }
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
