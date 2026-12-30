@@ -1,4 +1,4 @@
-# People Lifecycle AI
+# Employee Engagement
 
 A portfolio demo for the fictional company Northvale Works: employee and manager reviews, automated review schedules, HR dashboards and templates, coaching records, and anonymous engagement surveys.
 All company and employee data is synthetic.

@@ -38,7 +38,7 @@ for (const width of [320, 360, 390, 768]) {
       }));
       assert.ok(result.cls < 0.1, "cumulative layout shift: " + result.cls);
       assert.equal(result.overflow, false);
-      assert.deepEqual(result.suite.map((s) => s.text), ["Field Sales", "Service Coordinator", "Inventory", "People", "Marketing"]);
+      assert.deepEqual(result.suite.map((s) => s.text), ["Field Sales", "Service Coordinator", "Inventory", "Engagement", "Marketing"]);
       for (const s of result.suite) {
         assert.equal(s.clipped, false, s.text);
         assert.ok(s.width >= 43.5 && s.height >= 43.5, JSON.stringify(s));

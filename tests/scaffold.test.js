@@ -14,7 +14,7 @@ test("home page has the demo navigation and the shared header", async () => {
   const res = await get();
   assert.equal(res.status, 200);
   const html = await res.text();
-  assert.equal(APP_NAME, "People Lifecycle AI");
+  assert.equal(APP_NAME, "Employee Engagement");
   assert.ok(html.includes("<h1>" + APP_NAME + "</h1>"));
   assert.ok(html.includes("<title>" + APP_NAME + " | Jason Mottram</title>"));
   assert.match(html, /id="tool-panel"[^>]*role="tabpanel"/);
@@ -40,9 +40,9 @@ test("suite bar has five items in order, with People current and working handoff
   const html = await (await get()).text();
   const bar = html.match(/<nav class="suite-bar"[^]*?<\/nav>/)[0];
   const labels = [...bar.matchAll(/class="suite-item[^"]*"[^>]*>([^<]+)</g)].map((m) => m[1]);
-  assert.deepEqual(labels, ["Field Sales", "Service Coordinator", "Inventory", "People", "Marketing"]);
+  assert.deepEqual(labels, ["Field Sales", "Service Coordinator", "Inventory", "Engagement", "Marketing"]);
   assert.equal((bar.match(/aria-current="page"/g) || []).length, 1);
-  assert.match(bar, /aria-current="page">People</);
+  assert.match(bar, /aria-current="page">Engagement</);
   assert.ok(bar.includes('href="https://marketing.jmottram-ai.com/?from=people"'));
   for (const [id, name] of [["map", "Field Sales"], ["field-sales", "Field Sales"], ["triage", "Service Coordinator"], ["inventory", "Inventory"], ["marketing", "Marketing"]]) {
     const page = await (await get("/?from=" + id)).text();
@@ -75,7 +75,7 @@ test("security headers, canonical address, robots and sitemap follow the suite p
 test("manifest and home screen icons come through the hub proxy", async () => {
   const manifest = await (await get("/manifest.webmanifest")).json();
   assert.equal(manifest.name, APP_NAME);
-  assert.equal(manifest.short_name, "People");
+  assert.equal(manifest.short_name, "Engagement");
   assert.equal(manifest.display, "browser");
   for (const path of ["/apple-touch-icon.png", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png"]) {
     const calls = [];

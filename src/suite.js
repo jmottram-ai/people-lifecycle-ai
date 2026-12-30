@@ -4,7 +4,7 @@ export const SUITE_APPS = [
   { id: "field-sales", label: "Field Sales", url: "https://map.jmottram-ai.com/" },
   { id: "triage", label: "Service Coordinator", url: "https://triage.jmottram-ai.com/" },
   { id: "inventory", label: "Inventory", url: "https://inventory.jmottram-ai.com/" },
-  { id: "people", label: "People", url: "https://people.jmottram-ai.com/" },
+  { id: "people", label: "Engagement", url: "https://people.jmottram-ai.com/" },
   { id: "marketing", label: "Marketing", url: "https://marketing.jmottram-ai.com/" },
 ];
 const CURRENT = "people";
