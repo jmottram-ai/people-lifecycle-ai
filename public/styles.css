@@ -690,6 +690,24 @@ table.people-table{width:100%;table-layout:fixed;border-collapse:collapse;font-s
  .department-progress{grid-row:auto}
 }
 
+/* People: HR templates */
+.template-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.template-item{background:var(--card2);border:1px solid var(--line);border-radius:var(--radius-md);padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;min-width:0}
+.template-item-head{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.template-number{display:inline-grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;background:var(--blue-bg);color:var(--blue-text);font-size:12px;font-weight:700}
+.template-content{display:flex;flex-direction:column;gap:3px;min-width:0}
+.template-item>.template-editor{grid-column:1/-1}
+.template-editor{padding:12px;border:1px solid var(--blue-line);border-radius:var(--radius-md);background:var(--card)}
+.template-trend{border:0;padding:0;margin:4px 0 0;display:flex;flex-wrap:wrap;gap:0 18px}
+.template-trend legend{font-size:13px;font-weight:600;margin-bottom:4px}
+.template-retired summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--muted)}
+.template-retired ul{padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--muted)}
+.template-reset{border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:1180px){.template-item{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){
+ .tool-tabs{gap:0}
+}
+
 /* Reserve space before the interactive page replaces the initial markup. */
 #kpi-strip{min-height:73px}
 #kpi-strip .kpi{box-sizing:border-box;min-height:73px;min-width:0;overflow-wrap:anywhere}
@@ -739,6 +757,17 @@ table.people-table{width:100%;table-layout:fixed;border-collapse:collapse;font-s
   #tool-panel select,#tool-panel input:not([type=radio]):not([type=checkbox]),#tool-panel textarea{
     box-sizing:border-box;min-height:44px;
   }
+}
+
+/* Long template names wrap inside their summary tiles. */
+#kpi-strip .kpi{min-width:0}
+#kpi-strip .kpi .label,#kpi-strip .kpi .value,#kpi-strip .kpi .sub2{
+  white-space:normal;overflow-wrap:anywhere;max-width:100%;
+}
+#kpi-strip[aria-label="Templates summary"] .kpi .value{line-height:1.25}
+@media(max-width:359.98px){
+  #kpi-strip[aria-label="Templates summary"] .kpi{padding-left:10px;padding-right:10px}
+  #kpi-strip[aria-label="Templates summary"] .kpi .value{font-size:17px}
 }
 
 @media (max-width:1180px){

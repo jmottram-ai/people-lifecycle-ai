@@ -52,7 +52,7 @@ const TOOLS = [
 ];
 
 function parseTool(value) {
-  return TOOLS.some((t) => t.id === value) ? value : "reviews";
+  return value === "templates" || TOOLS.some((t) => t.id === value) ? value : "reviews";
 }
 
 export const ui = {
@@ -76,6 +76,7 @@ export const records = { render: null };
 
 function tileData() {
   const role = session.getRole();
+  if (ui.tool === "templates" && role === "HR") return screens.templateTiles();
   if (ui.tool === "reviews" && screens.dashboardTiles) {
     const custom = screens.dashboardTiles();
     if (custom) return custom;
@@ -96,10 +97,11 @@ function tileData() {
     ];
   }
   const sent = inbox.filter((e) => e.kind === "review").length;
+  const templateStats = screens.reviewEstimate?.();
   return [
     ["Review cycle", CYCLES[ui.cycle].tile],
-    ["Questions per review", "13"],
-    ["Estimated time", "About 15 min"],
+    ["Questions per review", String(templateStats?.count ?? 13)],
+    ["Estimated time", templateStats?.estimate ?? "About 15 minutes"],
     role === "Employee"
       ? ["Self-review", (session.readReview(FIXED_EMPLOYEE_ID, ui.cycle, "self")?.complete ? "Complete" : session.readReview(FIXED_EMPLOYEE_ID, ui.cycle, "self") ? "In progress" : "Not started")]
       : ["Sent to HR this session", sent],
@@ -107,7 +109,7 @@ function tileData() {
 }
 
 export function refreshTiles() {
-  tiles.setAttribute("aria-label", TOOLS.find((t) => t.id === ui.tool).label + " summary");
+  tiles.setAttribute("aria-label", ui.tool === "templates" ? "Templates summary" : TOOLS.find((t) => t.id === ui.tool).label + " summary");
   tiles.replaceChildren(...tileData().map(([label, value, note], i) =>
     h("div", { class: "kpi" + (i === 3 ? " k-turns" : "") },
       h("div", { class: "label" }, label), h("div", { class: "value" }, String(value)),
@@ -129,7 +131,10 @@ export function setTool(tool) {
 export function render() {
   screens.beforeRender?.();
   const role = session.getRole();
-  const available = TOOLS;
+  if (ui.tool === "templates" && role !== "HR") ui.tool = "reviews";
+  const available = role === "HR" && screens.templates
+    ? [...TOOLS, { id: "templates", label: "Templates" }]
+    : TOOLS;
   controls.replaceChildren(
     h("div", { class: "role-switch" },
       h("span", { class: "lbl", id: "role-label" }, "View as"),
@@ -163,7 +168,7 @@ export function render() {
   refreshTiles();
   content.setAttribute("aria-labelledby", "tab-" + ui.tool);
   const screen = screens[ui.tool];
-  const label = TOOLS.find((t) => t.id === ui.tool).label;
+  const label = available.find((t) => t.id === ui.tool)?.label ?? "Reviews";
   content.replaceChildren(screen ? screen() : h("section", { class: "card" },
     h("div", { class: "card-head" }, h("h2", {}, label)),
     h("p", { class: "muted" }, label + " is coming soon.")));

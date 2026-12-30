@@ -4,5 +4,6 @@ import "./records.js";
 import "./comparison.js";
 import "./schedule-view.js";
 import "./dashboard.js";
+import "./template-view.js";
 
 render();
