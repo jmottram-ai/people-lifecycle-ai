@@ -424,3 +424,54 @@ h2:focus,h3:focus{outline:none}
 @media (max-width:359.98px){
   .tool-tabs button{padding:8px 3px;font-size:12.5px}
 }
+
+/* Reserve space before the interactive page replaces the initial markup. */
+#kpi-strip{min-height:73px}
+#kpi-strip .kpi{box-sizing:border-box;min-height:73px;min-width:0;overflow-wrap:anywhere}
+#view-controls{min-height:110px}
+@media (max-width:1180px){
+  #kpi-strip{min-height:159px}
+}
+@media (max-width:420px){
+  #kpi-strip{min-height:166px}
+  #view-controls{min-height:110px}
+}
+@media (max-width:390px){
+  #kpi-strip{min-height:182px}
+}
+@media (max-width:359.98px){
+  #kpi-strip{min-height:208px}
+}
+
+@media (max-width:1180px){
+  button,button.primary,button.ghost,button.text-button,.seg button,.tool-panel .seg button,.role-switch .seg button{
+    box-sizing:border-box;min-height:44px;min-width:44px;
+  }
+  .badges .badge,.badges a.badge-link,.badges .whats-new-btn{
+    box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+    min-height:44px;min-width:44px;
+  }
+  .suite-back,.suite-dismiss{min-height:44px;min-width:44px}
+}
+
+@media (min-width:1181px){#view-controls{min-height:102px}}
+@media (max-width:420px){#kpi-strip{min-height:170px}}
+@media (max-width:390px){#kpi-strip{min-height:182px}}
+@media (max-width:359.98px){#kpi-strip{min-height:208px}}
+@media (max-width:440px){
+  .suite-bar li{min-width:44px}
+  .suite-item{box-sizing:border-box;min-width:44px;font-size:11.5px;padding:0 1px;letter-spacing:-.15px}
+}
+@media (max-width:359.98px){
+  .suite-item{font-size:11px;letter-spacing:-.15px}
+}
+
+/* Keep the text below the initial content out of view until the screen loads. */
+#tool-panel:empty{min-height:100vh}
+
+/* Comfortable form control sizes on phones and tablets. */
+@media (max-width:1180px){
+  #tool-panel select,#tool-panel input:not([type=radio]):not([type=checkbox]),#tool-panel textarea{
+    box-sizing:border-box;min-height:44px;
+  }
+}

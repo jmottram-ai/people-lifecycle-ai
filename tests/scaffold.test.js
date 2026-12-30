@@ -28,7 +28,7 @@ test("home page has the demo navigation and the shared header", async () => {
   assert.match(emblem, /alt="Back to jmottram-ai.com home"/);
   assert.ok(html.indexOf(emblem) < html.indexOf("<h1>"));
   assert.match(html, /Updated Jan 3[^]*How this works[^]*Demo Mode · \$0[^]*>GitHub</);
-  assert.ok(html.includes("https://jmottram-ai.com/tools/people-lifecycle/"));
+  assert.ok(html.includes("https://github.com/jmottram-ai/people-lifecycle-ai#how-this-works"));
   assert.ok(html.includes('href="https://github.com/jmottram-ai/people-lifecycle-ai"'));
   assert.equal((html.match(/<div class="kpi[ "]/g) || []).length, 4);
   assert.ok(html.includes("53a13737f1c449678388060961bcebe1"));
@@ -40,11 +40,11 @@ test("suite bar has five items in order, with People current and working handoff
   const html = await (await get()).text();
   const bar = html.match(/<nav class="suite-bar"[^]*?<\/nav>/)[0];
   const labels = [...bar.matchAll(/class="suite-item[^"]*"[^>]*>([^<]+)</g)].map((m) => m[1]);
-  assert.deepEqual(labels, ["Field Sales", "Triage", "Inventory", "People", "Marketing"]);
+  assert.deepEqual(labels, ["Field Sales", "Service Coordinator", "Inventory", "People", "Marketing"]);
   assert.equal((bar.match(/aria-current="page"/g) || []).length, 1);
   assert.match(bar, /aria-current="page">People</);
   assert.ok(bar.includes('href="https://marketing.jmottram-ai.com/?from=people"'));
-  for (const [id, name] of [["map", "Field Sales"], ["field-sales", "Field Sales"], ["triage", "Triage"], ["inventory", "Inventory"], ["marketing", "Marketing"]]) {
+  for (const [id, name] of [["map", "Field Sales"], ["field-sales", "Field Sales"], ["triage", "Service Coordinator"], ["inventory", "Inventory"], ["marketing", "Marketing"]]) {
     const page = await (await get("/?from=" + id)).text();
     assert.ok(page.includes("← Back to " + name), id);
   }

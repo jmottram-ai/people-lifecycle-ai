@@ -6,6 +6,17 @@ All company and employee data will be synthetic.
 Reviews and coaching exist only in the open page's memory. Reloading the page discards drafts and the
 simulated HR records inbox. The Cloudflare Worker has no storage bindings.
 
+## How this works
+
+People Lifecycle AI is a portfolio demo for the fictional company Northvale Works. Switch between Employee, Manager and HR to see the same employee lifecycle from each role.
+
+- Employees and managers write quarterly, semi-annual and annual reviews and compare their answers side by side before the manager submits a review to HR.
+- HR follows review schedules and completion and maintains the review and survey templates.
+- Managers document compliments and coaching conversations.
+- The engagement survey shows aggregated, anonymous results.
+
+All company and employee data is synthetic. Reviews and coaching remain only in the open page's memory and disappear when the page is reloaded.
+
 ## Development
 
 ```sh

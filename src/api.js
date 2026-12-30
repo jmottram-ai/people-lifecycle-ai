@@ -34,6 +34,55 @@ const json = (data, status = 200, extra = {}) => new Response(JSON.stringify(dat
   headers: { "content-type": "application/json", "cache-control": "no-store", ...extra },
 });
 
+// Send the stylesheet with the page and discover the module graph in parallel.
+// Only public application assets are held here, never review or coaching data.
+let preparedAssets = null;
+
+function prepareAssets(html, env, url) {
+  if (!preparedAssets) {
+    preparedAssets = (async () => {
+      const load = async (file) => {
+        const res = await env.ASSETS.fetch(new Request(new URL(file, url), { method: "GET" }));
+        if (res.status !== 200) throw new Error("Asset unavailable: " + file);
+        return res.text();
+      };
+      const cssPromise = load("/styles.css").catch(() => null);
+      const modules = new Set();
+      const entry = html.match(/<script type="module" src="(\/[a-z0-9-]+\.js)"><\/script>/);
+      async function visit(file) {
+        if (modules.has(file)) return;
+        modules.add(file);
+        const code = await load(file);
+        const deps = [];
+        const re = /^\s*(?:import|export)\s+(?:[^'";]*?\s+from\s+)?["']\.\/([a-z0-9-]+\.js)["'];?/gm;
+        for (const m of code.matchAll(re)) deps.push("/" + m[1]);
+        await Promise.all(deps.map(visit));
+      }
+      const modulesPromise = entry ? visit(entry[1]).then(() => [...modules]).catch(() => null) : Promise.resolve(null);
+      const [css, files] = await Promise.all([cssPromise, modulesPromise]);
+      if (css === null || files === null) preparedAssets = null;
+      return { css, files };
+    })();
+  }
+  return preparedAssets;
+}
+
+async function optimizeHome(html, env, url) {
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  if (local) preparedAssets = null;
+  const { css, files } = await prepareAssets(html, env, url);
+  if (css !== null) {
+    // Keep the original stylesheet rules in the same order while avoiding a render-blocking request.
+    const compact = css.replace(/\/\*[\s\S]*?\*\//g, "").split("\n").map((line) => line.trim()).filter(Boolean).join("\n");
+    html = html.replace('<link rel="stylesheet" href="/styles.css" />', () => "<style>" + compact.replace(/<\/style/gi, "<\\/style") + "</style>");
+  }
+  if (files) {
+    const links = files.map((file) => '  <link rel="modulepreload" href="' + file + '" />').join("\n");
+    html = html.replace("</head>", () => links + "\n</head>");
+  }
+  return html;
+}
+
 async function route(request, env, fetchImpl, url) {
   const path = url.pathname;
   if (request.method !== "GET" && request.method !== "HEAD") {
@@ -78,7 +127,8 @@ async function route(request, env, fetchImpl, url) {
       headers.delete("etag");
       headers.delete("content-length");
       headers.delete("content-encoding");
-      return new Response(renderHome(await asset.text(), url), { status: 200, headers });
+      const html = renderHome(await asset.text(), url);
+      return new Response(await optimizeHome(html, env, url), { status: 200, headers });
     }
     return env.ASSETS.fetch(request);
   }
