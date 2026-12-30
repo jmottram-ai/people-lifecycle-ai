@@ -567,6 +567,73 @@ fieldset.rating-fieldset{border:0;padding:0;margin:0;min-width:0}
  }
 }
 
+/* People: comparison, documents and HR inbox */
+.average-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.average-card{background:var(--card2);border:1px solid var(--line);border-radius:var(--radius-md);padding:12px}
+.average-card h3{font-size:13px;margin-bottom:8px}
+.average-card dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+.average-card dt{font-size:12px;color:var(--muted)}
+.average-card dd{margin:0;font-size:23px;font-weight:700;font-variant-numeric:tabular-nums}
+.gap-summary{margin-top:4px;color:var(--muted)}
+.check-filter{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:13px}
+.check-filter input{width:18px;height:18px;accent-color:var(--accent)}
+table.people-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px}
+.people-table th,.people-table td{text-align:left;white-space:normal;vertical-align:top;padding:11px 12px;overflow-wrap:anywhere;cursor:default;position:static}
+.people-table th{user-select:text;background:var(--card2)}
+.people-table tbody tr{cursor:default}
+.people-table tbody tr:hover{background:transparent}
+.people-table tbody tr.gap-row,.people-table tbody tr.gap-row:hover{background:var(--amber-bg)}
+.people-table tbody tr.gap-row td:first-child{box-shadow:inset 3px 0 0 var(--med)}
+.people-table tbody tr.gap-row .answer-comment{color:var(--text)}
+.people-table tbody tr.compare-section th{color:var(--blue-text);padding-top:8px;padding-bottom:8px}
+.compare-table .col-question{width:34%}
+.compare-table .col-answer{width:26%}
+.compare-table .col-diff{width:14%}
+.compare-rating{font-size:13.5px}
+.feedback-pair{padding:10px 0;border-bottom:1px solid var(--line)}
+.feedback-pair:last-child{border-bottom:0}
+.feedback-pair p{margin-top:4px}
+.feedback-pair .summary-content > strong{font-size:13px}
+.discussion-list{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:7px}
+.receipt{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px}
+.receipt-meta{color:var(--text);margin-top:4px;font-size:12.5px}
+.receipt button.ghost{color:var(--text);background:var(--card)}
+.inbox{padding:0}
+.inbox summary{cursor:pointer;font-weight:700;padding:15px 16px;min-height:48px}
+.inbox-body{padding:0 16px 16px}
+.inbox-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.inbox-item{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card2);border:1px solid var(--line);border-radius:var(--radius-md);padding:12px}
+.inbox-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.document-view{display:flex;flex-direction:column;gap:10px;min-width:0}
+.doc-part{display:block}
+.doc-text p{margin-top:2px}
+#records button{min-height:40px}
+.employee-copy{border-color:var(--blue-line)}
+@media (max-width:767.98px){
+ .average-grid{grid-template-columns:minmax(0,1fr)}
+ .average-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;gap:8px;padding:10px 12px}
+ .average-card h3{margin:0}
+ .average-card dd{font-size:19px}
+ table.people-table,table.people-table tbody{display:block;width:100%}
+ table.people-table thead,table.people-table colgroup{display:none}
+ table.people-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--radius-md);margin-bottom:10px;overflow:hidden}
+ table.people-table td,table.people-table th{border-bottom:0;padding:9px 10px}
+ table.people-table td[data-label]::before{content:attr(data-label);display:block;color:var(--muted);font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+ table.people-table.compare-table td:first-child{grid-column:1/-1;background:var(--card2);font-weight:600}
+ table.people-table tbody tr.gap-row td:first-child{background:transparent}
+ table.people-table.compare-table td:last-child{grid-column:1/-1;padding-top:0}
+ table.people-table.compare-table tr.compare-section{display:block;border:0;margin:12px 0 6px}
+ .document-table td{grid-column:auto}
+ .document-table td:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media (max-width:600px){
+ .submit-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+ .submit-actions button{width:100%}
+ #records button{min-height:44px}
+}
+
+.setup-fields #mode:has(button:only-child){width:auto;align-self:flex-start}
+
 /* Reserve space before the interactive page replaces the initial markup. */
 #kpi-strip{min-height:73px}
 #kpi-strip .kpi{box-sizing:border-box;min-height:73px;min-width:0;overflow-wrap:anywhere}

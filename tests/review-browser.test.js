@@ -1,21 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { completeReview } from "./helpers/review.js";
 import { useBrowser, openPage, browserAvailable, relevantErrors } from "./helpers/browser.js";
 
 useBrowser();
-
-export async function completeReview(page, rating = "4 · Often", comment = "") {
-  const panel = page.locator("#tool-panel");
-  for (let i = 0; i < 13; i++) {
-    assert.equal(await panel.locator("#progress-count").textContent(), (i + 1) + " of 16 steps");
-    assert.equal(await panel.locator("#review-next").isDisabled(), true);
-    await panel.getByRole("radio", { name: rating, exact: true }).check({ force: true });
-    if (i === 0 && comment) await panel.locator("#review-comment").fill(comment);
-    await panel.locator("#review-next").click();
-  }
-  await panel.locator("#review-next").click();
-  await panel.locator("#review-next").click();
-}
 
 test("browser: keyboard ratings, separate drafts, roles and finishing a review", async (t) => {
   if (!browserAvailable()) return t.skip("Chrome is not installed");
