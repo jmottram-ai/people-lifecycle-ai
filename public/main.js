@@ -9,6 +9,7 @@ import "./template-view.js";
 import "./coaching.js";
 import "./survey-view.js";
 import "./participation.js";
+import "./rollup-view.js";
 
 import "./live-ai.js";
 

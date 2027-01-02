@@ -11,6 +11,7 @@ const TASKS = {
   goal: "Check each part of this SMART goal. For each part say 'Clear' or 'Needs detail' and give one plain suggestion where needed. Do not give an overall score.",
   comparison: "Summarize where the self-review and manager review differ by 2 or more points, saying which side rated higher. Add 2 or 3 neutral discussion prompts. Do not judge the employee or give an overall rating.",
   tone: "Check these coaching notes for phrases that may read as blame or labels. Suggest neutral wording focused on observable behavior. If none, say so.",
+  actionPlan: "Draft one concrete, operational manager action plan (2 to 3 plain sentences: specific action, owner cadence, and how to check progress in 30 days) for this survey theme or coaching trend. Keep it practical and free of jargon or scoring formulas.",
 };
 
 const reply = (data, status = 200) => new Response(JSON.stringify(data), {
