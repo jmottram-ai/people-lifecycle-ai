@@ -27,7 +27,7 @@ test("production page and preview share canonical metadata and update note", asy
     assert.ok(html.includes('<link rel="canonical" href="https://people.jmottram-ai.com/" />'));
     assert.ok(html.includes('<meta property="og:url" content="https://people.jmottram-ai.com/" />'));
     assert.ok(html.includes("https://github.com/jmottram-ai/people-lifecycle-ai#how-this-works"));
-    assert.match(html, /Updated Dec 30/);
+    assert.match(html, /Updated Jan 2/);
     assert.doesNotMatch(html, /Updated Jan 3/);
     assert.equal(res.headers.get("content-security-policy").includes("default-src 'self'"), true);
   }

@@ -52,7 +52,7 @@ const TOOLS = [
 ];
 
 function parseTool(value) {
-  return value === "templates" || TOOLS.some((t) => t.id === value) ? value : "reviews";
+  return value === "templates" || value === "rollup" || TOOLS.some((t) => t.id === value) ? value : "reviews";
 }
 
 export const ui = {
@@ -77,6 +77,7 @@ export const records = { render: null };
 function tileData() {
   const role = session.getRole();
   if (ui.tool === "templates" && role === "HR") return screens.templateTiles();
+  if (ui.tool === "rollup" && role !== "Employee" && screens.rollupTiles) return screens.rollupTiles();
   if (ui.tool === "reviews" && screens.dashboardTiles) {
     const custom = screens.dashboardTiles();
     if (custom) return custom;
@@ -109,7 +110,7 @@ function tileData() {
 }
 
 export function refreshTiles() {
-  tiles.setAttribute("aria-label", ui.tool === "templates" ? "Templates summary" : TOOLS.find((t) => t.id === ui.tool).label + " summary");
+  tiles.setAttribute("aria-label", ui.tool === "templates" ? "Templates summary" : ui.tool === "rollup" ? "Branch Rollup summary" : TOOLS.find((t) => t.id === ui.tool).label + " summary");
   tiles.replaceChildren(...tileData().map(([label, value, note], i) =>
     h("div", { class: "kpi" + (i === 3 ? " k-turns" : "") },
       h("div", { class: "label" }, label), h("div", { class: "value" }, String(value)),
@@ -132,9 +133,12 @@ export function render() {
   screens.beforeRender?.();
   const role = session.getRole();
   if (ui.tool === "templates" && role !== "HR") ui.tool = "reviews";
-  const available = role === "HR" && screens.templates
-    ? [...TOOLS, { id: "templates", label: "Templates" }]
-    : TOOLS;
+  if (ui.tool === "rollup" && role === "Employee") ui.tool = "reviews";
+  const available = [
+    ...TOOLS,
+    ...(role !== "Employee" && screens.rollup ? [{ id: "rollup", label: "Branch Rollup" }] : []),
+    ...(role === "HR" && screens.templates ? [{ id: "templates", label: "Templates" }] : []),
+  ];
   controls.replaceChildren(
     h("div", { class: "role-switch" },
       h("span", { class: "lbl", id: "role-label" }, "View as"),
